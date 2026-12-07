@@ -397,7 +397,7 @@ je u kontejneru drukčija (`/work/...`).
 |---|---|---|
 | LV1 | `labs/lab1_toolchain/` | alatni lanac, prva izgradnja |
 | LV2 | `labs/lab2_gpio_irq/` | registri, prekidi, GPTimer; GDB u drugom terminalu |
-| LV3 | `labs/lab3_bme280/` | I2C i BME280; snimke signala u `captures/` |
+| LV3 | `labs/lab3_bme280/` | I2C i BME280: vlastiti upravljački program; primjeri snimki s predavanja u `captures/` |
 | LV4 | `labs/lab4_adc_pwm/` | ADC i PWM |
 | LV5 | `labs/lab5_rtos/` | FreeRTOS |
 | LV6 | `labs/lab6_mqtt/` | MQTT preko TLS-a; emulator s mrežom `run_qemu_net.sh` |
@@ -1062,7 +1062,8 @@ opisano gore, ali iz direktorija `build-hw`
 
 Na klupi su logički analizatori s čipom Cypress FX2 (osam kanala, do 24 MHz),
 a koriste se s programom PulseView (*PulseView: pregled signala*). U emulatoru
-vam ne trebaju: snimke za LV3 dane su u `labs/lab3_bme280/captures`.
+vam ne trebaju, a u LV3 analizator je neobvezan; primjeri snimki s predavanja
+5. tjedna dani su u `labs/lab3_bme280/captures`.
 
 **Instalacija.** Uz PulseView analizator treba još:
 
@@ -1118,7 +1119,7 @@ razdjelnik (hub) i probajte drugi kabel.
 
 **Dekoderi.** *Add protocol decoder → I²C*, uz SCL = D1 i SDA = D0: iznad
 signala pojave se START, adresa, podatkovni bajtovi i ACK/NACK, isti slijed
-koji u LV3 dekodirate ručno. Za LV4 dekoder *PWM* na kanalu D0 ispisuje period
+koji se na predavanju 5. tjedna dekodira ručno. Za LV4 dekoder *PWM* na kanalu D0 ispisuje period
 i faktor ispune svakog impulsa; iste vrijednosti možete očitati i pokazivačima
 (*cursors*). Za predaju priložite snimku zaslona ili spremljenu snimku
 (*File → Save*, datoteka `.sr`).

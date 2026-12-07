@@ -6,8 +6,9 @@
  * Same contract as one I2C register transaction on the real sensor:
  * read `len` bytes starting at register `reg` (the address
  * auto-increments, as in a burst read), or write one byte. Fixed
- * contents, identical for everyone (see README.md for the values and
- * the results they must give).
+ * contents, identical for everyone; the data registers are filled
+ * only by a ctrl_meas write, as on the sensor (see README.md for the
+ * values, the behaviour and the results they must give).
  */
 #pragma once
 

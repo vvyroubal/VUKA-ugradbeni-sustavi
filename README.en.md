@@ -412,7 +412,7 @@ project's path, and inside the container that path is different
 |---|---|---|
 | Lab 1 | `labs/lab1_toolchain/` | toolchain, first build |
 | Lab 2 | `labs/lab2_gpio_irq/` | registers, interrupts, GPTimer; GDB in a second terminal |
-| Lab 3 | `labs/lab3_bme280/` | I2C and the BME280; signal captures in `captures/` |
+| Lab 3 | `labs/lab3_bme280/` | I2C and the BME280: your own driver; example captures from the lecture in `captures/` |
 | Lab 4 | `labs/lab4_adc_pwm/` | ADC and PWM |
 | Lab 5 | `labs/lab5_rtos/` | FreeRTOS |
 | Lab 6 | `labs/lab6_mqtt/` | MQTT over TLS; networked emulator `run_qemu_net.sh` |
@@ -1098,8 +1098,9 @@ as described above, but from the `build-hw` directory (e.g.
 
 The bench has logic analysers built around a Cypress FX2 chip (eight channels,
 up to 24 MHz), used with the PulseView program (*PulseView: viewing
-signals*). You do not need one in the emulator: the Lab 3 captures are
-provided in `labs/lab3_bme280/captures`.
+signals*). You do not need one in the emulator, and in Lab 3 it is optional;
+the example captures from the week 5 lecture are provided in
+`labs/lab3_bme280/captures`.
 
 **Installation.** Besides PulseView, the analyser needs:
 
@@ -1156,7 +1157,7 @@ another cable.
 
 **Decoders.** *Add protocol decoder → I²C*, with SCL = D1 and SDA = D0: START,
 the address, the data bytes and ACK/NACK appear above the signals, the same
-sequence you decode by hand in Lab 3. For Lab 4 the *PWM* decoder on channel D0
+sequence the week 5 lecture decodes by hand. For Lab 4 the *PWM* decoder on channel D0
 shows the period and duty cycle of every pulse; you can read the same values
 with the cursors. For the submission attach a screenshot or the saved capture
 (*File → Save*, a `.sr` file).

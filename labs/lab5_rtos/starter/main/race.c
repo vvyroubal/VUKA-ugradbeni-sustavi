@@ -1,150 +1,96 @@
 /*
- * Lab 5 -- provoked race condition, fixed with a mutex (starter)
+ * race.c -- Lab 5, part 2: a race condition and its fix.
  *
- * Ugradbeni racunalni sustavi -- Lab 5: FreeRTOS pipeline, race,
- * priority inversion
+ * Two tasks of equal priority each add 1 to s_shared_counter RACE_ITER
+ * times; every RACE_YIELD_EVERY-th time they switch tasks on purpose
+ * between the read and the write. run_race() does this twice, without
+ * and with s_race_mutex, and prints how many increments were lost.
  *
- * Built when CONFIG_LAB5_DEMO_RACE=y (see main/Kconfig.projbuild).
- * Two equal-priority tasks each increment a shared, unprotected
- * counter RACE_ITER times. Every RACE_YIELD_EVERY-th iteration,
- * the read-modify-write is deliberately split around a taskYIELD():
- *
- *     uint32_t tmp = s_shared_counter;  // read
- *     taskYIELD();                      // hand off mid-RMW
- *     s_shared_counter = tmp + 1;       // write -- stomps on all
- *                                       // the other task did
- *
- * A bare `s_shared_counter++` would only *rarely* get interrupted
- * between its load and store on a single-core target -- forcing a
- * context switch mid-RMW makes the lost-update race reproducible
- * every run instead of an occasional flake. (Why not yield on
- * EVERY iteration? 2 x 100000 context switches take minutes under
- * QEMU; yielding every 1000th keeps the run fast while still losing
- * the other task's ~1000-increment batch at every yield point.)
- *
- * ONE TODO in this file (manual, T3): create the mutex used to
- * guard run 2. race_worker() below already treats a NULL mutex
- * handle as "no lock" (it skips the take/give calls), so until you
- * create it, run 2 repeats exactly the same race as run 1 -- both
- * runs print "LAB5 OK race_lost=<n>" with n>0.
- *
- * Run 1 (no lock):        "LAB5 OK race_lost=<n>"  (n>0, the race)
- * Run 2 (mutex-guarded):  "LAB5 OK race_lost=0"     once T3 is done
+ * What you write (manual, task T2):
+ *   TODO 2a, 2b  take and give s_race_mutex around read-yield-write
  */
-#include "sdkconfig.h"
-#if CONFIG_LAB5_DEMO_RACE
-
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdio.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/semphr.h"
 #include "esp_log.h"
 
+#include "lab5.h"
+
 static const char *TAG = "lab5";
 
-#define RACE_ITER              100000
-#define RACE_YIELD_EVERY          1000  /* split RMW every 1000th */
-#define RACE_PRIO                    4
-#define RACE_STACK_BYTES           2048
+#define RACE_ITER             100000
+#define RACE_YIELD_EVERY        1000
+#define RACE_PRIO                  4
+#define RACE_STACK_BYTES        2048
 
-static SemaphoreHandle_t s_race_mutex;   /* guards run 2 only */
-
+static SemaphoreHandle_t s_race_mutex;
 static volatile uint32_t s_shared_counter;
 static volatile bool s_use_mutex;
-static volatile bool s_race_start;
-static volatile bool s_worker_done[2];
+static volatile bool s_start;
+static volatile bool s_done[2];
 
 static void race_worker(void *arg)
 {
     int id = (int)(intptr_t)arg;
 
-    /* Start gate: a freshly created priority-4 worker preempts
-     * app_main (priority 1) IMMEDIATELY -- without this gate,
-     * worker 0 would run its entire loop to completion before
-     * worker 1 even exists, and there would be no overlap (and
-     * therefore no race) to observe. Both workers block here until
-     * run_race() has created both, then wake on the same tick. */
-    while (!s_race_start) {
+    /* Wait until race_once() has created both workers, so that they
+     * start together. */
+    while (!s_start) {
         vTaskDelay(1);
     }
 
     for (int i = 0; i < RACE_ITER; i++) {
-        if (s_use_mutex && s_race_mutex != NULL) {
-            xSemaphoreTake(s_race_mutex, portMAX_DELAY);
+        if (s_use_mutex) {
+            /* TODO 2a (T2): take s_race_mutex -- xSemaphoreTake(),
+             * timeout portMAX_DELAY. */
         }
 
-        uint32_t tmp = s_shared_counter;
+        uint32_t tmp = s_shared_counter;      /* read */
         if (i % RACE_YIELD_EVERY == 0) {
-            taskYIELD();  /* hand off mid-RMW -- tmp is now stale */
+            taskYIELD();                      /* other task runs */
         }
-        s_shared_counter = tmp + 1;
+        s_shared_counter = tmp + 1;           /* write */
 
-        if (s_use_mutex && s_race_mutex != NULL) {
-            xSemaphoreGive(s_race_mutex);
+        if (s_use_mutex) {
+            /* TODO 2b (T2): give it back -- xSemaphoreGive(). */
         }
     }
 
-    s_worker_done[id] = true;
+    s_done[id] = true;
     vTaskDelete(NULL);
 }
 
-/* Runs the two-task workload once (unprotected or mutex-guarded)
- * and returns the final counter value once both workers have
- * finished. */
-static uint32_t run_race(bool use_mutex)
+/* One run of both workers; returns the number of lost increments. */
+static uint32_t race_once(bool use_mutex)
 {
     s_shared_counter = 0;
     s_use_mutex = use_mutex;
-    s_race_start = false;
-    s_worker_done[0] = false;
-    s_worker_done[1] = false;
+    s_start = false;
+    s_done[0] = false;
+    s_done[1] = false;
 
     xTaskCreate(race_worker, "lab5_race0", RACE_STACK_BYTES,
                 (void *)(intptr_t)0, RACE_PRIO, NULL);
     xTaskCreate(race_worker, "lab5_race1", RACE_STACK_BYTES,
                 (void *)(intptr_t)1, RACE_PRIO, NULL);
+    s_start = true;
 
-    /* both exist now -- release them together */
-    s_race_start = true;
-
-    while (!s_worker_done[0] || !s_worker_done[1]) {
+    while (!s_done[0] || !s_done[1]) {
         vTaskDelay(pdMS_TO_TICKS(10));
     }
-
-    return s_shared_counter;
+    return 2u * RACE_ITER - s_shared_counter;
 }
 
-void app_main(void)
+void run_race(void)
 {
-    ESP_LOGI(TAG, "Ugradbeni racunalni sustavi -- Lab 5 (race)");
+    ESP_LOGI(TAG, "T2: race");
+    s_race_mutex = xSemaphoreCreateMutex();
 
-    /* TODO 2 (manual, T3): create the mutex guarding run 2 below:
-     *   s_race_mutex = xSemaphoreCreateMutex();
-     * Left as NULL: race_worker() treats a NULL mutex handle as "no
-     * lock" (see the guarded xSemaphoreTake/Give calls above), so
-     * run 2 repeats exactly the same unprotected race as run 1
-     * until you create it here. */
-
-    const uint32_t expected = 2u * (uint32_t)RACE_ITER;
-
-    uint32_t observed_unprotected = run_race(false);
-    uint32_t lost_unprotected = (expected > observed_unprotected)
-        ? (expected - observed_unprotected) : 0;
-    ESP_LOGI(TAG, "LAB5 OK race_lost=%u",
-             (unsigned)lost_unprotected);
-
-    uint32_t observed_protected = run_race(true);
-    uint32_t lost_protected = (expected > observed_protected)
-        ? (expected - observed_protected) : 0;
-    ESP_LOGI(TAG, "LAB5 OK race_lost=%u",
-             (unsigned)lost_protected);
-
-    for (;;) {
-        vTaskDelay(pdMS_TO_TICKS(2000));
-    }
+    ESP_LOGI(TAG, "LAB5 OK race_lost=%u (no mutex)",
+             (unsigned)race_once(false));
+    ESP_LOGI(TAG, "LAB5 OK race_lost=%u (mutex)",
+             (unsigned)race_once(true));
 }
-
-#endif /* CONFIG_LAB5_DEMO_RACE */

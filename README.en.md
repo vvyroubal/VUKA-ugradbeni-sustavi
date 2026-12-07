@@ -16,7 +16,7 @@ e-learning system describes the same steps with explanations.
 |---|---|
 | `Dockerfile` | development image: ESP-IDF v5.5, Espressif's QEMU, the Lab 7 tools |
 | `scripts/` | `docker-shell.sh` / `docker-shell.ps1` (shell in the container), `verify.sh` / `verify.ps1` (installation check), `vscode-task.*`, `gdb.sh` / `gdb.cmd` and `idf-shell.ps1` (for VS Code) |
-| `.vscode/` | VS Code settings, tasks, debugger configurations (F5 for Labs 1–6) and recommended extensions |
+| `.vscode/` | VS Code settings, tasks, debugger configurations (F5 for Labs 1–7) and recommended extensions |
 | `labs/labN_*/starter/` | starter projects for Labs 1–6 |
 | `labs/common/` | emulator scripts (`run_qemu*.sh`, for path C `run_qemu*.ps1`) and shared components |
 | `labs/lab6_mqtt/broker/` | MQTT broker and certificates for Lab 6 |
@@ -118,7 +118,7 @@ each path covers:
 |---|---|---|---|---|
 | Building and the emulator, Labs 1–5 | yes | yes | yes | yes |
 | Lab 6 (MQTT over TLS) | yes | no — use WSL2 | yes (the broker still runs in Docker) | yes, with Mosquitto for Windows |
-| Lab 7 (Buildroot, embedded Linux) | yes | yes | Linux and WSL2 with extra packages; macOS via Docker | no |
+| Lab 7 (embedded Linux) | yes | yes | Linux and WSL2 with extra packages; macOS via Docker | no |
 | Flashing the board | on Linux; on macOS `esptool` from the computer; in WSL2 path B and `usbipd` | `esptool` from Windows | yes | yes |
 
 The course scripts are written for `bash` on Linux (directly, in WSL2 or in the
@@ -146,7 +146,7 @@ The second part (*Part II: when you need it*) is read only when a lab needs it:
 | Labs 3, 4 | only with the board: *Flashing the board*, with *Labs 3 and 4 on the board* and *Logic analyser*; nothing new in the emulator |
 | Lab 5 | nothing new |
 | Lab 6 | *Lab-specific notes*, Lab 6: the MQTT tools on the computer and the order of work |
-| Lab 7 | *Lab-specific notes*, Lab 7; the first build takes 30–60 min, so start it before the session |
+| Lab 7 | *Lab-specific notes*, Lab 7: download the system image archive from the e-learning system and unpack it before the session |
 
 When the course repository is updated during the semester, you get the new
 state as described in *Updating the repository*.
@@ -416,7 +416,7 @@ project's path, and inside the container that path is different
 | Lab 4 | `labs/lab4_adc_pwm/` | ADC and PWM |
 | Lab 5 | `labs/lab5_rtos/` | FreeRTOS |
 | Lab 6 | `labs/lab6_mqtt/` | MQTT over TLS; networked emulator `run_qemu_net.sh` |
-| Lab 7 | `labs/lab7_linux_ota/` | Buildroot and OTA; the first build takes 30–60 min |
+| Lab 7 | `labs/lab7_linux_ota/` | embedded Linux and OTA; ready-made system images from an archive in the e-learning system |
 
 What to complete in a lab and how it is checked is described in the lab's
 manual.
@@ -442,11 +442,11 @@ For computers on which WSL2 and Docker do not work because the processor does
 not support virtualization. First check whether it is merely switched off in the
 BIOS/UEFI (*Intel VT-x* or *AMD-V*) — if it can be switched on, follow the WSL2
 instructions. The QEMU emulator does not need virtualization (it emulates the
-chip in software), so this path covers Labs 1–6 and the board; Lab 7 (Buildroot)
-needs Linux, so do it on a computer with WSL2, Docker or Linux. Contact the
-instructor as soon as you choose path C and agree on which computer you will
-use for Lab 7 (week 13): its first build (30–60 min) has to be started before
-the session (*Lab-specific notes*, Lab 7). A 64-bit Windows 10 or 11 is
+chip in software), so this path covers Labs 1–6 and the board; Lab 7 (embedded
+Linux) needs Linux, so do it on a computer with WSL2, Docker or Linux. Contact
+the instructor as soon as you choose path C and agree on which computer you
+will use for Lab 7 (week 13): prepare the system images on it before the
+session (*Lab-specific notes*, Lab 7). A 64-bit Windows 10 or 11 is
 required.
 
 1. **Git for Windows** (<https://git-scm.com/download/win> or
@@ -645,10 +645,11 @@ view (section *Debugger*, in the second part).
 | Build | `idf.py build` |
 | QEMU | runs the latest build in the emulator |
 | menuconfig | `idf.py menuconfig` |
-| idf.py reconfigure | after a new `Kconfig.projbuild` (Labs 1 and 4) |
+| idf.py reconfigure | after a new `Kconfig.projbuild` (Lab 1) |
 | idf.py fullclean | when you build the same project alternately with and without Docker |
 | QEMU for GDB, waits for the debugger | the latest build in an emulator that waits for GDB (section *Debugger*) |
-| LV7: Buildroot build | builds Lab 7 (section *Lab-specific notes*, Lab 7) |
+| LV7: Buildroot build (extra task) | your own build of the Lab 7 images (section *Lab-specific notes*, Lab 7) |
+| LV7: QEMU for GDB | the Lab 7 kernel in an emulator that waits for GDB; F5 starts it too (section *Lab-specific notes*, Lab 7) |
 | LV1, LV2: build, QEMU and pin VCDs | build, then `run_qemu.sh --gpio-vcd`: `build/gpio/gpioN.vcd` next to `qemu.log`, for PulseView (section *PulseView*) |
 | LV1–LV6: build and QEMU for GDB | builds the lab, then an emulator that waits for GDB; F5 starts them too (section *Debugger*) |
 
@@ -784,8 +785,13 @@ tasks then report
    `labs/lab1_toolchain/starter/build/lab1.elf`. GDB connects to port 1234,
    the emulator starts and the program stops at the breakpoint.
 
-In Lab 6 the emulator for GDB has no network card, so the program cannot
-connect to the broker.
+In Lab 6 the emulator for GDB needs a network card. The GDB tasks add it by
+themselves, and in the terminal the `--net` option adds it, `-Net` on path C
+(`bash ../../common/run_qemu_gdb.sh --net build` or
+`../../common/run_qemu_gdb.ps1 -Net build`). The broker must be running
+(*Lab-specific notes*, Lab 6). While the program is halted in GDB it does not
+contact the broker, so the broker may drop it after about 180 s (the keepalive
+interval is 120 s).
 
 **Shortcut: F5 for every lab (Labs 1–6).** Every lab has a configuration
 **LV*n*: GDB in QEMU** (e.g. *LV3: GDB in QEMU*) that does steps 1, 3 and 4 by
@@ -795,8 +801,10 @@ and QEMU for GDB* (build, then QEMU waiting), waits for the
 `gdbstub on :1234` line and attaches GDB. A lab's first build takes a few
 minutes. In Lab 2 the program enters the `timer_alarm_cb` interrupt handler
 only once TODO 3 (T4) is solved; before that, set a breakpoint e.g. on the first
-line of `app_main`. In Lab 5 `app_main` is in the file of the demo chosen in
-`menuconfig` (`pipeline.c` by default).
+line of `app_main`. In Lab 5 `app_main` is in `main/main.c` and calls the
+three parts of the lab in turn (`pipeline.c`, `race.c`, `inversion.c`). For the
+kernel in Lab 7 there is a configuration *LV7: GDB (kernel)* (*Lab-specific
+notes*, Lab 7).
 
 **Working with the attached debugger:**
 
@@ -902,16 +910,46 @@ the container reaches it at `10.0.2.2:8883`, and tools on the computer at
 port 8883 directly on the computer. With Docker from PowerShell Lab 6 is not
 possible, because the scripts need `bash`: do it in WSL2 or on path C.
 
-**Lab 7.** Buildroot is easiest to build in the course container. The commands
-below are typed in a **terminal on the computer**, from the repository root,
+**Lab 7.** In Lab 7 you do not build embedded Linux but run ready-made system
+images. **Before the session**, download the archive
+`lab7-images-2025.02.18.tar.gz` (27.7 MB) from the e-learning system and save
+it in the `labs/lab7_linux_ota` directory of your repository. In the container
+shell (`./scripts/docker-shell.sh`, from PowerShell `docker-shell.ps1`; on
+path B an ordinary terminal), from the repository root, unpack the archive and
+check the SHA-256 sums:
+```sh
+cd labs/lab7_linux_ota
+tar -xzf lab7-images-2025.02.18.tar.gz
+cd artifacts && sha256sum -c SHA256SUMS; cd ..
+```
+
+The archive creates the `artifacts/` directory itself, with the images
+`Image`, `fw_jump.bin`, `rootfs.ext4` and `vmlinux`. Every line of the check's
+output must end with `OK`; `FAILED` or `No such file` means a damaged or
+incomplete download, so download the archive again. On path B (Linux and WSL2
+only) you also need the packages
+`sudo apt-get install -y qemu-system-misc e2fsprogs openssl`; on macOS, do
+Lab 7 in the course container. Lab 7 is not possible on path C; agree with the
+instructor on which computer you will do it (*Path C*).
+
+**Extra task: the kernel in GDB.** The command `./run_virt.sh --gdb` starts
+QEMU halted, with the GDB server on port 1234, and GDB reads the kernel's
+symbols from `artifacts/vmlinux`; the GDB commands are in the Lab 7 manual. In
+VS Code, **F5** on the *LV7: GDB (kernel)* configuration in the *Run and Debug*
+view does the same, with the preparation from the *Debugger* section: it runs
+the *LV7: QEMU for GDB* task and attaches GDB.
+
+**Extra task: your own build.** You can also build the images in the archive
+yourself, with Buildroot. This is easiest in the course container; the first
+build takes 30–60 minutes, and the built files replace those from the archive
+in `artifacts/`. The commands below are typed in a **terminal on the computer**, from the repository root,
 not in the `docker-shell` shell, because they start the container themselves.
-In VS Code the task *LV7: izgradnja Buildroota* (*Terminal → Run Task…*) does
+In VS Code the task *LV7: izgradnja Buildroota (dodatni zadatak)* (*Terminal → Run Task…*) does
 the same and picks the method itself: in a window attached to the container it
 builds there (on macOS and Windows on the `lab7_br` volume, which
 `docker-shell` mounts at `/br`), and in a regular window it starts the course
 container. On Linux without the course image it builds directly, with the
-packages listed below. Lab 7 is not possible on path C; agree with the
-instructor on which computer you will do it (*Path C*).
+packages listed below.
 
 **Linux and WSL2** (in WSL2 also when Docker comes from Docker Desktop) — with
 the same script as the other labs. The container
@@ -947,6 +985,7 @@ total ...
 ...  Image
 ...  fw_jump.bin
 ...  rootfs.ext4
+...  vmlinux
 make: Leaving directory '.../labs/lab7_linux_ota'
 ```
 
@@ -1098,8 +1137,8 @@ as described above, but from the `build-hw` directory (e.g.
 
 The bench has logic analysers built around a Cypress FX2 chip (eight channels,
 up to 24 MHz), used with the PulseView program (*PulseView: viewing
-signals*). You do not need one in the emulator, and in Lab 3 it is optional;
-the example captures from the week 5 lecture are provided in
+signals*). You do not need one in the emulator, and with the board it is
+optional in both Lab 3 and Lab 4; the example captures from the week 5 lecture are provided in
 `labs/lab3_bme280/captures`.
 
 **Installation.** Besides PulseView, the analyser needs:
@@ -1159,8 +1198,8 @@ another cable.
 the address, the data bytes and ACK/NACK appear above the signals, the same
 sequence the week 5 lecture decodes by hand. For Lab 4 the *PWM* decoder on channel D0
 shows the period and duty cycle of every pulse; you can read the same values
-with the cursors. For the submission attach a screenshot or the saved capture
-(*File → Save*, a `.sr` file).
+with the cursors. This capture is optional and not graded; you can keep it as
+a screenshot or as a file (*File → Save*, a `.sr` file).
 
 ## Troubleshooting
 

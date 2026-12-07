@@ -1,0 +1,39 @@
+Lab 7 prebuilt images (Ugradbeni racunalni sustavi / Embedded Systems,
+Veleuciliste u Karlovcu)
+
+These images were built with Buildroot @BR_VERSION@ from lab7_defconfig
+(included in this archive; in the course repository it is
+labs/lab7_linux_ota/buildroot/configs/lab7_defconfig).
+
+  Image        Linux kernel (GPL-2.0)
+  vmlinux      the same kernel as an ELF file with symbols, for GDB
+  fw_jump.bin  OpenSBI firmware (BSD-2-Clause)
+  rootfs.ext4  root file system: BusyBox (GPL-2.0), glibc (LGPL-2.1+,
+               GPL-2.0+ for its programs), OpenSSL (Apache-2.0), Dropbear
+               (MIT and others), libxcrypt, zlib and the Lab 7 overlay
+               (the full list with licenses is legal-info/manifest.csv)
+
+Corresponding source. The complete source of every package in these
+images, with its license texts, is produced by Buildroot's legal-info
+from the public course repository
+https://github.com/vvyroubal/VUKA-ugradbeni-sustavi :
+
+  make -C labs/lab7_linux_ota -f Makefile.buildroot legal-info
+
+(inside the course container, with network access, about 400 MB; the
+result is .br/output/legal-info/). Buildroot itself is
+https://buildroot.org/downloads/buildroot-@BR_VERSION@.tar.xz .
+
+Written offer. For at least three years after the last time this archive
+is distributed, the course lecturer (Veleuciliste u Karlovcu, course
+"Ugradbeni racunalni sustavi", vedran.vyroubal@vuka.hr) will give anyone
+who asks a complete machine-readable copy of that corresponding source,
+for no more than the cost of making and sending the copy.
+
+Izvorni kod (HR). Slike su izgradene Buildrootom @BR_VERSION@ iz
+lab7_defconfig. Potpuni izvorni kod svih paketa daje gornja naredba
+legal-info iz javnog repozitorija kolegija, a nositelj kolegija ga na
+zahtjev daje svakome najmanje tri godine nakon posljednje distribucije
+ove arhive, uz naknadu najvise troska izrade i slanja kopije.
+
+Main component versions:

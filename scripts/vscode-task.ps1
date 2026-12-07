@@ -39,6 +39,12 @@ if ($Action -eq "lab7") {
     & (Join-Path $PSScriptRoot "docker-shell.ps1") bash -c $mk
     exit $LASTEXITCODE
 }
+if ($Action -eq "lab7-gdb") {
+    # The debugger runs where VS Code runs; on Windows that is the course
+    # container (VS Code attached to it) or WSL2, never this PowerShell.
+    [Console]::Error.WriteLine("vscode-task.ps1: Lab 7 debugging runs in Linux -- attach VS Code to the course container or open the folder in WSL2 (README, LV7); path C cannot run Lab 7")
+    exit 1
+}
 $actions = @("build", "qemu", "build-qemu", "build-vcd", "gdb", "build-gdb", "menuconfig", "reconfigure", "fullclean")
 if (-not $Project -or $actions -notcontains $Action) {
     [Console]::Error.WriteLine("Usage: vscode-task.ps1 <build|qemu|build-qemu|build-vcd|gdb|build-gdb|menuconfig|reconfigure|fullclean> <project>")
@@ -66,8 +72,8 @@ if (Get-Command idf.py -ErrorAction SilentlyContinue) {
         "qemu"        { & $qemu build }
         "build-qemu"  { idf.py build; if ($LASTEXITCODE -eq 0) { & $qemu build } }
         "build-vcd"   { idf.py build; if ($LASTEXITCODE -eq 0) { & $qemu -GpioVcd build } }
-        "gdb"         { & (Join-Path $Root "labs\common\run_qemu_gdb.ps1") build }
-        "build-gdb"   { idf.py build; if ($LASTEXITCODE -eq 0) { & (Join-Path $Root "labs\common\run_qemu_gdb.ps1") build } }
+        "gdb"         { & (Join-Path $Root "labs\common\run_qemu_gdb.ps1") -Net:$lab6 build }
+        "build-gdb"   { idf.py build; if ($LASTEXITCODE -eq 0) { & (Join-Path $Root "labs\common\run_qemu_gdb.ps1") -Net:$lab6 build } }
         "menuconfig"  { idf.py menuconfig }
         "reconfigure" { idf.py reconfigure }
         "fullclean"   { idf.py fullclean }

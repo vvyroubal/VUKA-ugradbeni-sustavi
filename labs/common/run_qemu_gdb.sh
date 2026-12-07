@@ -2,7 +2,10 @@
 # run_qemu_gdb.sh — boot an ESP-IDF esp32c3 app build in QEMU, halted, with the
 # GDB stub open for a debugger to attach.
 #
-# Usage: run_qemu_gdb.sh <build_dir>
+# Usage: run_qemu_gdb.sh [--net] <build_dir>
+#
+# --net adds the emulated Ethernet card (-nic user,model=open_eth), as in
+# run_qemu_net.sh: Lab 6 needs it to reach the broker while being debugged.
 #
 # <build_dir> is an IDF project's `build/` directory (contains flash_args and
 # the app/bootloader/partition-table binaries produced by `idf.py build`) —
@@ -29,8 +32,14 @@
 set -u
 
 usage() {
-  echo "Usage: $0 <build_dir>" >&2
+  echo "Usage: $0 [--net] <build_dir>" >&2
 }
+
+NET_ARGS=()
+if [ "${1:-}" = --net ]; then
+  NET_ARGS=(-nic user,model=open_eth)
+  shift
+fi
 
 if [ "$#" -ne 1 ]; then
   usage
@@ -106,5 +115,5 @@ echo "./scripts/docker-shell.sh there too -- it attaches to this container):" >&
 echo "==============================================================" >&2
 echo "riscv32-esp-elf-gdb $ELF_FILE -ex 'target remote :1234'"
 
-exec qemu-system-riscv32 -M esp32c3 -nographic -s -S \
+exec qemu-system-riscv32 -M esp32c3 -nographic -s -S ${NET_ARGS[@]+"${NET_ARGS[@]}"} \
     -drive file="$FLASH_BIN",if=mtd,format=raw 2>&1 | tee "$LOG_FILE"

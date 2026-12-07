@@ -1,34 +1,11 @@
 /*
- * lab_adc_oneshot.c -- real ADC driver over adc_oneshot (ESP32-C3,
- * hardware).
+ * lab_adc_oneshot.c -- the real ADC (board build only; nothing to
+ * change here). Implements lab_adc.h with ESP-IDF's adc_oneshot
+ * driver: ADC1 channel 0 (GPIO0), 12-bit codes 0..4095,
+ * ADC_ATTEN_DB_12 (input range about 0..2.5 V).
  *
- * Ugradbeni racunalni sustavi -- Lab 4: ADC histograms, two-point
- * calibration, PWM
- *
- * Implements lab_adc.h using ESP-IDF v5.5's adc_oneshot driver
- * (esp_adc/adc_oneshot.h). Compiled only for the real-hardware
- * build; see labs/common/components/adc_sim/README.md for the
- * Kconfig mechanism ("#if !CONFIG_LAB_SIM_ADC" below is the mirror
- * image of adc_sim.c's "#if CONFIG_LAB_SIM_ADC").
- *
- * There is nothing to fill in here -- this file is peripheral-init
- * "plumbing" (ADC unit/channel bring-up), not this lab's learning
- * objective. The lab's TODOs (histogram binning, calibration
- * formula, PWM duty sweep) all live in main.c and apply equally
- * whichever ADC implementation is linked in.
- *
- * Wiring: feed a ~1.5 V signal (e.g. a potentiometer across
- * 3V3/GND, or a bench supply) into GPIO0 (ADC1 channel 0 on
- * ESP32-C3).
- *
- * Configuration:
- *   - ADC1 channel 0 (GPIO0), 12-bit width (codes 0..4095).
- *   - ADC_ATTEN_DB_12: extends the measurable input range to
- *     roughly 0..2.5 V on ESP32-C3, comfortably covering a ~1.5 V
- *     nominal signal with headroom -- this 2.5 V full-scale
- *     assumption is also what adc_sim.c's synthetic transfer
- *     function and this lab's two-point calibration formula
- *     (main.c) are built around.
+ * The QEMU build uses the simulated samples of component adc_sim
+ * instead, and this file compiles to nothing.
  */
 #include "sdkconfig.h"
 #if !CONFIG_LAB_SIM_ADC

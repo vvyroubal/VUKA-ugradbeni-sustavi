@@ -12,7 +12,10 @@
 #            gdb: the latest build in QEMU, halted, waiting for a debugger
 #            on :1234; build-gdb: build first -- .vscode/launch.json)
 #   or:      bash scripts/vscode-task.sh lab7
-#            (Lab 7: Buildroot build, 30-60 min the first time)
+#            (Lab 7 extra task: Buildroot build, 30-60 min the first time)
+#   or:      bash scripts/vscode-task.sh lab7-gdb
+#            (Lab 7: the prebuilt images in QEMU, halted, waiting for a
+#            debugger on :1234 -- .vscode/launch.json, "LV7")
 #   project: lab project relative to the repository root,
 #            e.g. labs/lab1_toolchain/starter
 #
@@ -71,6 +74,20 @@ if [ "${1:-}" = lab7 ]; then
   exit 1
 fi
 
+# Lab 7 kernel debugging: QEMU (upstream, 'virt' board) halted for GDB. The
+# debugger runs where VS Code runs, so QEMU must run there too: in the course
+# container when VS Code is attached to it, otherwise on this host.
+if [ "${1:-}" = lab7-gdb ]; then
+  cd "$ROOT"
+  echo "== run_virt.sh --gdb   (in labs/lab7_linux_ota)"
+  if [ ! -f /.dockerenv ] && ! command -v "${QEMU_RISCV32:-/usr/bin/qemu-system-riscv32}" >/dev/null 2>&1 \
+     && ! command -v qemu-system-riscv32 >/dev/null 2>&1 && command -v docker >/dev/null 2>&1; then
+    echo "vscode-task.sh: with Docker, debug from VS Code attached to the course container (README, \"Rad u VS Codeu\")" >&2
+    exit 1
+  fi
+  exec bash labs/lab7_linux_ota/run_virt.sh --gdb
+fi
+
 [ "$#" -eq 2 ] || usage
 ACTION="$1"
 PROJ="${2%/}"
@@ -81,7 +98,8 @@ fi
 
 # Lab 6 needs the emulated network card, the other labs do not.
 QEMU_SCRIPT=run_qemu.sh
-case "$PROJ" in labs/lab6_mqtt/*) QEMU_SCRIPT=run_qemu_net.sh ;; esac
+GDB_NET=""
+case "$PROJ" in labs/lab6_mqtt/*) QEMU_SCRIPT=run_qemu_net.sh; GDB_NET="--net " ;; esac
 
 case "$ACTION" in
   build)       CMD="idf.py build" ;;
@@ -91,8 +109,8 @@ case "$ACTION" in
                  echo "vscode-task.sh: build-vcd is for labs without a network (LV1, LV2)" >&2
                  exit 1; }
                CMD="idf.py build && bash ../../common/run_qemu.sh --gpio-vcd build" ;;
-  gdb)         CMD="bash ../../common/run_qemu_gdb.sh build" ;;
-  build-gdb)   CMD="idf.py build && bash ../../common/run_qemu_gdb.sh build" ;;
+  gdb)         CMD="bash ../../common/run_qemu_gdb.sh ${GDB_NET}build" ;;
+  build-gdb)   CMD="idf.py build && bash ../../common/run_qemu_gdb.sh ${GDB_NET}build" ;;
   menuconfig)  CMD="idf.py menuconfig" ;;
   reconfigure) CMD="idf.py reconfigure" ;;
   fullclean)   CMD="idf.py fullclean" ;;

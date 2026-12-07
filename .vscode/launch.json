@@ -98,6 +98,22 @@
       }
     },
     {
+      "name": "LV7: GDB (jezgra) / GDB (kernel)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/labs/lab7_linux_ota/artifacts/vmlinux",
+      "cwd": "${workspaceFolder}/labs/lab7_linux_ota",
+      "MIMode": "gdb",
+      "miDebuggerPath": "${workspaceFolder}/scripts/gdb.sh",
+      "miDebuggerServerAddress": "localhost:1234",
+      "stopAtConnect": true,
+      "externalConsole": false,
+      "preLaunchTask": "LV7: QEMU za GDB / QEMU for GDB",
+      "windows": {
+        "miDebuggerPath": "${workspaceFolder}\\scripts\\gdb.cmd"
+      }
+    },
+    {
       "name": "GDB: spoji se na QEMU koji čeka / attach to the waiting QEMU",
       "type": "cppdbg",
       "request": "launch",

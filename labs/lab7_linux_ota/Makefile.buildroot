@@ -2,7 +2,12 @@
 #
 # WHAT: fetches a pinned Buildroot LTS tarball, configures it with the Lab 7
 #       BR2_EXTERNAL tree + lab7_defconfig, builds, and copies the boot
-#       artifacts (Image, rootfs.ext4, fw_jump.bin) to ./artifacts/.
+#       artifacts (Image, rootfs.ext4, fw_jump.bin) and the kernel's vmlinux
+#       (symbols for GDB) to ./artifacts/.
+#
+# Students do NOT need this: they unpack the prebuilt image archive that
+# `make -f Makefile.buildroot package` makes (the course lecturer uploads it to
+# the e-learning system). Building it yourself is an optional extra task.
 #
 # WHERE: everything downloaded/built lives under ./.br/ (gitignored); the copied
 #        artifacts live under ./artifacts/ (gitignored). Nothing here is
@@ -33,7 +38,7 @@
 #
 # The full build takes ~30-60 min on first run (toolchain + kernel + rootfs).
 # Targets: fetch, extract, defconfig, build, artifacts, all (default), rootfs,
-# clean, distclean.
+# package, legal-info, clean, distclean.
 
 # --- pinned Buildroot LTS release (2025.02.x line) ---
 BR_VERSION := 2025.02.18
@@ -55,7 +60,7 @@ ARTIFACTS  := $(HERE)/artifacts
 
 BR_MAKE    := $(MAKE) -C $(BR_SRC) O=$(BR_OUTPUT) BR2_EXTERNAL=$(EXT_TREE)
 
-.PHONY: all fetch extract defconfig build artifacts rootfs clean distclean
+.PHONY: all fetch extract defconfig build artifacts rootfs package legal-info clean distclean
 
 all: artifacts
 
@@ -124,12 +129,21 @@ build: $(BR_OUTPUT)/.config
 	$(BR_MAKE)
 
 # --- 5. copy boot artifacts out of the (gitignored) build tree ---
-artifacts: build
+# vmlinux is the kernel ELF with its symbol table (no DWARF: the kernel config
+# keeps CONFIG_DEBUG_INFO_NONE), enough for GDB to break on kernel functions
+# and read global variables (run_virt.sh --gdb). The glob is expanded by the
+# shell when the recipe runs, so it also works on a tree built moments ago.
+define copy_artifacts
 	@mkdir -p $(ARTIFACTS)
 	@echo "== copying artifacts to $(ARTIFACTS)"
 	cp -f $(BR_OUTPUT)/images/Image        $(ARTIFACTS)/Image
 	cp -f $(BR_OUTPUT)/images/rootfs.ext4  $(ARTIFACTS)/rootfs.ext4
 	cp -f $(BR_OUTPUT)/images/fw_jump.bin  $(ARTIFACTS)/fw_jump.bin
+	cp -f $(BR_OUTPUT)/build/linux-[0-9]*/vmlinux $(ARTIFACTS)/vmlinux
+endef
+
+artifacts: build
+	$(copy_artifacts)
 	@echo "== artifacts ready:" && ls -la $(ARTIFACTS)
 
 # --- overlay-only rebuild (fast) ---
@@ -148,12 +162,44 @@ rootfs:
 	find $(BR_OUTPUT)/build -name '.stamp_target_installed' -delete
 	rm -rf $(BR_OUTPUT)/target $(BR_OUTPUT)/images/rootfs.ext4
 	$(BR_MAKE)
-	@mkdir -p $(ARTIFACTS)
-	@echo "== copying artifacts to $(ARTIFACTS)"
-	cp -f $(BR_OUTPUT)/images/Image        $(ARTIFACTS)/Image
-	cp -f $(BR_OUTPUT)/images/rootfs.ext4  $(ARTIFACTS)/rootfs.ext4
-	cp -f $(BR_OUTPUT)/images/fw_jump.bin  $(ARTIFACTS)/fw_jump.bin
+	$(copy_artifacts)
 	@echo "== rootfs rebuilt:" && ls -la $(ARTIFACTS)
+
+# --- 6. the prebuilt image archive for students ---
+# artifacts/lab7-images-<BR_VERSION>.tar.gz unpacks (in labs/lab7_linux_ota/)
+# into artifacts/: the four images, lab7_defconfig, SOURCES.txt (Buildroot
+# version and how to get the corresponding source: GPL) and SHA256SUMS
+# (check after unpacking: cd artifacts && sha256sum -c SHA256SUMS).
+# The archive's own sha256 is printed at the end; publish it next to the upload.
+PKG_NAME   := lab7-images-$(BR_VERSION)
+PKG_STAGE  := $(BR_DIR)/package-stage
+PKG_FILES  := Image fw_jump.bin rootfs.ext4 vmlinux
+
+package: artifacts
+	rm -rf $(PKG_STAGE)
+	mkdir -p $(PKG_STAGE)/artifacts
+	cd $(ARTIFACTS) && cp -f $(PKG_FILES) $(PKG_STAGE)/artifacts/
+	cp -f $(EXT_TREE)/configs/lab7_defconfig $(PKG_STAGE)/artifacts/
+	sed -e 's/@BR_VERSION@/$(BR_VERSION)/g' $(EXT_TREE)/SOURCES.txt.in \
+	    > $(PKG_STAGE)/artifacts/SOURCES.txt
+	$(BR_MAKE) -s --no-print-directory printvars \
+	    VARS="LINUX_VERSION OPENSBI_VERSION BUSYBOX_VERSION GLIBC_VERSION" \
+	    >> $(PKG_STAGE)/artifacts/SOURCES.txt
+	cd $(PKG_STAGE)/artifacts && sha256sum $(PKG_FILES) lab7_defconfig SOURCES.txt > SHA256SUMS
+	tar -C $(PKG_STAGE) --sort=name --owner=0 --group=0 --numeric-owner \
+	    -czf $(ARTIFACTS)/$(PKG_NAME).tar.gz artifacts
+	rm -rf $(PKG_STAGE)
+	@echo "== archive ready:"
+	@ls -l $(ARTIFACTS)/$(PKG_NAME).tar.gz
+	@cd $(ARTIFACTS) && sha256sum $(PKG_NAME).tar.gz
+
+# --- 7. the corresponding source (GPL) ---
+# Downloads every package's source and collects sources, licenses and the
+# manifest into $(BR_OUTPUT)/legal-info/. Needs network; on a fresh tree it
+# also extracts each package (for its license files), not a full build.
+legal-info: $(BR_OUTPUT)/.config
+	$(BR_MAKE) legal-info
+	@echo "== corresponding source in $(BR_OUTPUT)/legal-info/"
 
 # --- housekeeping ---
 # clean: drop the build output (keeps the extracted source + tarball).

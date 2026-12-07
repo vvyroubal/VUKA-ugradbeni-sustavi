@@ -1,33 +1,13 @@
 /*
- * Lab 4 -- ADC histograms, two-point calibration, PWM (starter)
+ * Lab 4 -- ADC noise, two-point calibration, PWM (starter)
  *
- * Ugradbeni racunalni sustavi -- Lab 4: ADC histograms, two-point
- * calibration, PWM
+ * Takes 1000 ADC samples of one input, prints their histogram, mean
+ * and standard deviation and the calibrated voltage, then sweeps the
+ * PWM duty of the LED on GPIO8 up and down ("breathing").
  *
- * app_main() talks to lab_adc.h's shared API only -- it never knows
- * whether it is linked against adc_sim (QEMU/CI,
- * CONFIG_LAB_SIM_ADC=y, the default here -- so this starter boots
- * and prints in QEMU with no changes) or the real adc_oneshot
- * driver in lab_adc_oneshot.c (hardware, CONFIG_LAB_SIM_ADC unset).
- * See labs/common/components/adc_sim/README.md for the Kconfig
- * selection mechanism and the sim's exact ground-truth numbers.
- *
- * Three TODOs in this file (nothing to do in lab_adc_oneshot.c --
- * that's peripheral-init plumbing, not this lab's learning
- * objective):
- *
- *   TODO 1 (manual T1): standard deviation (divide by N) + 16-bin
- *           histogram over the observed min..max range.
- *   TODO 2 (manual T2): two-point calibration formula (gain/offset
- *           from Kconfig).
- *   TODO 3 (manual T3): PWM duty sweep, driven by an esp_timer
- *           callback at ~50 Hz.
- *
- * Everything else (sampling loop, histogram printout,
- * LEDC/esp_timer bring-up, the "LAB4 OK ..." log lines) is given --
- * this boots and prints a banner out of the box; the
- * "LAB4 OK ..." lines only carry correct values once the TODOs
- * above are filled in.
+ *   TODO 1 (manual T1): standard deviation and the 16-bin histogram
+ *   TODO 2 (manual T2): two-point calibration of the mean, in volts
+ *   TODO 3 (manual T3): one step of the PWM duty sweep
  */
 #include <math.h>
 #include <stdio.h>
@@ -54,11 +34,7 @@ static int s_samples[NUM_SAMPLES];
 
 /* --------------- Part 2: two-point calibration ---------------- */
 
-/* Assumed ADC full-scale for the chosen attenuation
- * (ADC_ATTEN_DB_12 on the real driver, see lab_adc_oneshot.c) --
- * matches adc_sim's documented ground truth
- * (labs/common/components/adc_sim/README.md), so the ideal 1.5 V
- * code is round(1500/2500 * 4095) = 2457. */
+/* 12-bit codes 0..4095 span 0..2500 mV (ADC_ATTEN_DB_12) */
 #define ADC_FULLSCALE_MV 2500.0
 #define ADC_MAX_RAW      4095
 
@@ -66,10 +42,9 @@ static int s_samples[NUM_SAMPLES];
 
 #define PWM_GPIO          GPIO_NUM_8
 #define PWM_FREQ_HZ       5000
-/* 10-bit -> duty range [0,1023] */
-#define PWM_DUTY_RES      LEDC_TIMER_10_BIT
-#define PWM_MAX_DUTY      1023
-#define PWM_UPDATE_HZ     50    /* esp_timer callback rate */
+#define PWM_DUTY_BITS     10    /* duty resolution in bits */
+#define PWM_MAX_DUTY      ((1 << PWM_DUTY_BITS) - 1)
+#define PWM_UPDATE_HZ     50    /* pwm_sweep_cb() calls per s */
 #define PWM_UPDATE_PERIOD_US (1000000 / PWM_UPDATE_HZ)
 #define PWM_SWEEP_STEPS   100   /* steps from 0 to max (or back) */
 #define PWM_STEP          (PWM_MAX_DUTY / PWM_SWEEP_STEPS)
@@ -79,29 +54,23 @@ static esp_timer_handle_t s_pwm_timer;
 static volatile int s_pwm_duty = 0;
 static volatile int s_pwm_dir = 1;
 
+/* Called PWM_UPDATE_HZ times per second by esp_timer. */
 static void pwm_sweep_cb(void *arg)
 {
     (void)arg;
 
-    /* TODO 3: sweep s_pwm_duty 0 -> PWM_MAX_DUTY -> 0, PWM_STEP per
-     * call, reversing s_pwm_dir at each bound (clamp first, don't
-     * just check equality -- PWM_STEP may not divide PWM_MAX_DUTY
-     * evenly), then push the new duty out to the LEDC peripheral:
-     *   ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0,
-     *                 s_pwm_duty);
-     *   ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
-     * (ledc_set_duty() alone does not take effect --
-     * ledc_update_duty() latches it.)
-     *
-     * Left as a no-op below: the duty never changes and the LED
-     * never turns on until you fill this in. */
+    /* TODO 3 (T3): move s_pwm_duty by PWM_STEP in the direction
+     * s_pwm_dir (+1 up, -1 down). At either end of 0..PWM_MAX_DUTY
+     * clamp it to that end and reverse s_pwm_dir. Then give the new
+     * duty to LEDC_CHANNEL_0 (driver/ledc.h: ledc_set_duty, then
+     * ledc_update_duty). */
 }
 
 static esp_err_t pwm_init_and_start(void)
 {
     ledc_timer_config_t timer_cfg = {
         .speed_mode = LEDC_LOW_SPEED_MODE,
-        .duty_resolution = PWM_DUTY_RES,
+        .duty_resolution = PWM_DUTY_BITS,
         .timer_num = LEDC_TIMER_0,
         .freq_hz = PWM_FREQ_HZ,
         .clk_cfg = LEDC_AUTO_CLK,
@@ -172,23 +141,17 @@ void app_main(void)
     }
 
     double mean = (double)sum / NUM_SAMPLES;
-
-    /* TODO 1: compute the standard deviation and the 16-bin
-     * histogram over the OBSERVED [raw_min, raw_max) range
-     * (manual, T1):
-     *   - sd = sqrt( sum((x_i - mean)^2) / NUM_SAMPLES )
-     *   - each sample's bin index =
-     *       (int)((x_i - raw_min) / bin_width),
-     *     clamped to NUM_BINS-1 for the one sample exactly at
-     *     raw_max (bin_width is already computed below for you)
-     * Left as a no-op below: sd stays 0.0 and every bin_counts[]
-     * stays 0 (an empty-looking histogram) until you fill this
-     * in. */
     double sd = 0.0;
     int bin_counts[NUM_BINS] = {0};
     double bin_width = (raw_max > raw_min)
         ? (double)(raw_max - raw_min) / NUM_BINS
         : 1.0;
+
+    /* TODO 1 (T1): sd = standard deviation of s_samples[] around
+     * mean, dividing by NUM_SAMPLES (manual T1; sqrt from math.h).
+     * bin_counts[b] = number of samples in bin b, where bin b is
+     * [raw_min + b * bin_width, raw_min + (b + 1) * bin_width);
+     * the sample equal to raw_max goes into the last bin. */
 
     int max_count = 0;
     for (int b = 0; b < NUM_BINS; b++) {
@@ -218,16 +181,12 @@ void app_main(void)
 
     /* --- Part 2: two-point calibration --- */
 
-    /* TODO 2: apply the two-point calibration formula using
-     * CONFIG_LAB4_CAL_GAIN_PPM / CONFIG_LAB4_CAL_OFFSET (manual,
-     * T2; see main/Kconfig.projbuild for the derivation):
-     *   corrected_raw = (mean - CONFIG_LAB4_CAL_OFFSET)
-     *                   * CONFIG_LAB4_CAL_GAIN_PPM / 1e6
-     *   voltage_v = corrected_raw
-     *               * (ADC_FULLSCALE_MV / ADC_MAX_RAW) / 1000.0
-     * Left as a no-op below: voltage_v stays 0.000 until you fill
-     * this in. */
     double voltage_v = 0.0;
+
+    /* TODO 2 (T2): voltage_v = mean corrected with the two-point
+     * calibration (manual T2): first CONFIG_LAB4_CAL_OFFSET, then
+     * CONFIG_LAB4_CAL_GAIN_PPM (main/Kconfig.projbuild), converted
+     * from codes to volts with ADC_FULLSCALE_MV and ADC_MAX_RAW. */
 
     ESP_LOGI(TAG, "LAB4 OK volt=%.3f", voltage_v);
 
@@ -236,8 +195,7 @@ void app_main(void)
     ESP_ERROR_CHECK(pwm_init_and_start());
     ESP_LOGI(TAG, "LAB4 OK pwm=running");
 
-    /* T3 evidence: one line at every reversal of the sweep (about
-     * every 2 s); none while TODO 3 is still empty. */
+    /* One line at every reversal of the duty sweep. */
     int last_dir = s_pwm_dir;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(100));

@@ -15,7 +15,7 @@ priručnik **H1** (Instalacija alatnog lanca) u sustavu za e-učenje kolegija.
 |---|---|
 | `Dockerfile` | razvojna slika: ESP-IDF v5.5, Espressifov QEMU, alati za LV7 |
 | `scripts/` | `docker-shell.sh` / `docker-shell.ps1` (ljuska u kontejneru), `verify.sh` / `verify.ps1` (provjera instalacije), `vscode-task.*`, `gdb.sh` / `gdb.cmd` i `idf-shell.ps1` (za VS Code) |
-| `.vscode/` | postavke, zadaci, konfiguracije debuggera (F5 za LV1–LV6) i preporučena proširenja za VS Code |
+| `.vscode/` | postavke, zadaci, konfiguracije debuggera (F5 za LV1–LV7) i preporučena proširenja za VS Code |
 | `labs/labN_*/starter/` | polazni projekti vježbi LV1–LV6 |
 | `labs/common/` | skripte za emulator (`run_qemu*.sh`, za put C `run_qemu*.ps1`) i zajedničke komponente |
 | `labs/lab6_mqtt/broker/` | MQTT posrednik i certifikati za LV6 |
@@ -112,7 +112,7 @@ pločica se tada programira alatom `esptool` iz Windowsa. Što koji put pokriva:
 |---|---|---|---|---|
 | Izgradnja i emulator, LV1–LV5 | da | da | da | da |
 | LV6 (MQTT preko TLS-a) | da | ne — upotrijebite WSL2 | da (posrednik ipak radi u Dockeru) | da, uz Mosquitto za Windows |
-| LV7 (Buildroot, ugradbeni Linux) | da | da | Linux i WSL2 uz dodatne pakete; macOS preko Dockera | ne |
+| LV7 (ugradbeni Linux) | da | da | Linux i WSL2 uz dodatne pakete; macOS preko Dockera | ne |
 | Programiranje pločice | na Linuxu; na macOS-u `esptool` s računala; u WSL2 put B i `usbipd` | `esptool` iz Windowsa | da | da |
 
 Skripte kolegija pisane su za `bash` na Linuxu (izravno, u WSL2 ili u
@@ -139,7 +139,7 @@ Drugi dio (*Dio II: kad zatreba*) čitate tek kad ga zatreba neka vježba:
 | LV3, LV4 | samo uz pločicu: *Programiranje pločice*, s *LV3 i LV4 na pločici* i *Logički analizator*; u emulatoru ništa novo |
 | LV5 | ništa novo |
 | LV6 | *Posebnosti pojedinih vježbi*, LV6: alati MQTT na računalu i redoslijed rada |
-| LV7 | *Posebnosti pojedinih vježbi*, LV7; prva izgradnja traje 30–60 min, pa je pokrenite prije termina |
+| LV7 | *Posebnosti pojedinih vježbi*, LV7: arhivu sa slikama sustava preuzmite iz sustava za e-učenje i raspakirajte prije termina |
 
 Kad se repozitorij kolegija tijekom semestra dopuni, novo stanje preuzimate
 prema odjeljku *Ažuriranje repozitorija*.
@@ -401,7 +401,7 @@ je u kontejneru drukčija (`/work/...`).
 | LV4 | `labs/lab4_adc_pwm/` | ADC i PWM |
 | LV5 | `labs/lab5_rtos/` | FreeRTOS |
 | LV6 | `labs/lab6_mqtt/` | MQTT preko TLS-a; emulator s mrežom `run_qemu_net.sh` |
-| LV7 | `labs/lab7_linux_ota/` | Buildroot i OTA; prva izgradnja traje 30–60 min |
+| LV7 | `labs/lab7_linux_ota/` | ugradbeni Linux i OTA; gotove slike sustava iz arhive u sustavu za e-učenje |
 
 Što u vježbi treba dovršiti i kako se to provjerava, opisuje priručnik vježbe.
 
@@ -425,11 +425,11 @@ Za računala na kojima WSL2 i Docker ne rade jer procesor ne podržava
 virtualizaciju. Najprije provjerite nije li ona samo isključena u BIOS-u/UEFI-ju
 (*Intel VT-x* ili *AMD-V*) — ako se može uključiti, slijedite upute za WSL2.
 Emulatoru QEMU virtualizacija ne treba (čip oponaša programski), pa ovaj put
-pokriva LV1–LV6 i pločicu; LV7 (Buildroot) treba Linux, pa je izvedite na
-računalu s WSL2, Dockerom ili Linuxom. Javite se nastavniku čim odaberete put C
-i dogovorite na kojem ćete računalu izvesti LV7 (13. tjedan): njezinu prvu
-izgradnju (30–60 min) treba pokrenuti prije termina (*Posebnosti pojedinih
-vježbi*, LV7). Potreban je 64-bitni Windows 10 ili 11.
+pokriva LV1–LV6 i pločicu; LV7 (ugradbeni Linux) treba Linux, pa je izvedite
+na računalu s WSL2, Dockerom ili Linuxom. Javite se nastavniku čim odaberete
+put C i dogovorite na kojem ćete računalu izvesti LV7 (13. tjedan): na njemu
+prije termina pripremite slike sustava (*Posebnosti pojedinih vježbi*, LV7).
+Potreban je 64-bitni Windows 10 ili 11.
 
 1. **Git for Windows** (<https://git-scm.com/download/win> ili
    `winget install Git.Git`); donosi i `openssl`, koji za certifikate u LV6
@@ -626,10 +626,11 @@ odabira zadatka. Debugger nije u tom izborniku, nego u pregledu *Run and Debug*
 | Izgradnja | `idf.py build` |
 | QEMU | pokreće zadnju izgradnju u emulatoru |
 | menuconfig | `idf.py menuconfig` |
-| idf.py reconfigure | nakon novog `Kconfig.projbuild` (LV1, LV4) |
+| idf.py reconfigure | nakon novog `Kconfig.projbuild` (LV1) |
 | idf.py fullclean | kad isti projekt gradite naizmjence s Dockerom i bez njega |
 | QEMU za GDB, čeka debugger | zadnja izgradnja u emulatoru koji čeka GDB (odjeljak *Debugger*) |
-| LV7: izgradnja Buildroota | izgradnja LV7 (odjeljak *Posebnosti pojedinih vježbi*, LV7) |
+| LV7: izgradnja Buildroota (dodatni zadatak) | vlastita izgradnja slika LV7 (odjeljak *Posebnosti pojedinih vježbi*, LV7) |
+| LV7: QEMU za GDB | kernel LV7 u emulatoru koji čeka GDB; pokreće ga i F5 (odjeljak *Posebnosti pojedinih vježbi*, LV7) |
 | LV1, LV2: izgradnja, QEMU i VCD pinova | izgradnja, zatim `run_qemu.sh --gpio-vcd`: uz `qemu.log` i `build/gpio/gpioN.vcd` za PulseView (odjeljak *PulseView*) |
 | LV1–LV6: izgradnja i QEMU za GDB | izgradnja vježbe, zatim emulator koji čeka GDB; pokreće ih i F5 (odjeljak *Debugger*) |
 
@@ -759,8 +760,13 @@ na računalu, a QEMU u kontejneru), pa zadaci za GDB tada javljaju
    `labs/lab1_toolchain/starter/build/lab1.elf`. GDB se spoji na port 1234,
    emulator krene i program stane na prijelomnoj točki.
 
-U LV6 emulator za GDB nema mrežnu karticu, pa se program ne može spojiti na
-posrednika.
+U LV6 emulator za GDB treba mrežnu karticu. Zadaci za GDB dodaju je sami, a
+u terminalu je dodaje opcija `--net`, na putu C `-Net`
+(`bash ../../common/run_qemu_gdb.sh --net build`, odnosno
+`../../common/run_qemu_gdb.ps1 -Net build`). Posrednik pritom mora raditi
+(*Posebnosti pojedinih vježbi*, LV6). Dok program stoji u GDB-u, ne javlja se
+posredniku, pa ga posrednik nakon oko 180 s može odspojiti (interval
+održavanja veze, *keepalive*, iznosi 120 s).
 
 **Prečac: F5 za svaku vježbu (LV1–LV6).** Za svaku vježbu postoji
 konfiguracija **LV*n*: GDB u QEMU-u** (npr. *LV3: GDB u QEMU-u*), koja korake
@@ -770,8 +776,10 @@ zadatak *LV*n*: izgradnja i QEMU za GDB* (izgradnja, zatim QEMU koji
 čeka), pričeka redak `gdbstub on :1234` i spoji GDB. Prva izgradnja vježbe
 traje nekoliko minuta. U LV2 program ulazi u prekidnu rutinu `timer_alarm_cb`
 tek kad je riješen TODO 3 (T4); prije toga postavite prijelomnu točku npr. na
-prvi redak funkcije `app_main`. U LV5 `app_main` je u datoteci primjera odabranog u
-`menuconfig`-u (zadano `pipeline.c`).
+prvi redak funkcije `app_main`. U LV5 `app_main` je u datoteci `main/main.c` i
+redom poziva sva tri dijela vježbe (`pipeline.c`, `race.c`, `inversion.c`). Za
+kernel u LV7 postoji konfiguracija *LV7: GDB (jezgra)* (*Posebnosti pojedinih
+vježbi*, LV7).
 
 **Rad sa spojenim debuggerom:**
 
@@ -872,15 +880,44 @@ kolegija (put B) posrednik prosljeđuje port 8883 izravno na računalo. S
 Dockerom iz PowerShella LV6 nije moguća, jer skripte trebaju `bash`: radite je
 u WSL2 ili na putu C.
 
-**LV7.** Buildroot je najjednostavnije izgraditi u kontejneru kolegija.
-Naredbe niže pišu se u **terminalu računala**, iz korijena repozitorija, a ne
+**LV7.** U LV7 ne gradite ugradbeni Linux, nego pokrećete gotove slike
+sustava. **Prije termina** iz sustava za e-učenje preuzmite arhivu
+`lab7-images-2025.02.18.tar.gz` (27,7 MB) i spremite je u direktorij
+`labs/lab7_linux_ota` svog repozitorija. U ljusci kontejnera
+(`./scripts/docker-shell.sh`, iz PowerShella `docker-shell.ps1`; na putu B u
+običnom terminalu), iz korijena repozitorija, arhivu raspakirajte i provjerite
+sažetke SHA-256:
+```sh
+cd labs/lab7_linux_ota
+tar -xzf lab7-images-2025.02.18.tar.gz
+cd artifacts && sha256sum -c SHA256SUMS; cd ..
+```
+
+Arhiva sama stvara direktorij `artifacts/` sa slikama `Image`, `fw_jump.bin`,
+`rootfs.ext4` i `vmlinux`. Svaki redak ispisa provjere mora završiti s `OK`;
+`FAILED` ili `No such file` znači oštećeno ili nepotpuno preuzimanje, pa
+arhivu preuzmite ponovno. Na putu B (samo Linux i WSL2) potrebni su još paketi
+`sudo apt-get install -y qemu-system-misc e2fsprogs openssl`; na macOS-u LV7
+radite u kontejneru kolegija. Na putu C LV7 nije moguća; na kojem ćete je
+računalu izvesti, dogovorite s nastavnikom (*Put C*).
+
+**Dodatni zadatak: kernel u GDB-u.** Naredba `./run_virt.sh --gdb` pokreće
+QEMU zaustavljen, s GDB poslužiteljem na portu 1234, a GDB simbole kernela čita
+iz `artifacts/vmlinux`; naredbe GDB-a su u priručniku LV7. U VS Codeu isto radi
+**F5** na konfiguraciji *LV7: GDB (jezgra)* u pregledu *Run and Debug*, uz
+pripremu iz odjeljka *Debugger*: pokrene zadatak *LV7: QEMU za GDB* i spoji
+GDB.
+
+**Dodatni zadatak: vlastita izgradnja.** Slike iz arhive možete izgraditi i
+sami, Buildrootom. Najjednostavnije je to u kontejneru kolegija; prva izgradnja
+traje 30–60 minuta, a izgrađene datoteke zamjenjuju one iz arhive u
+`artifacts/`. Naredbe niže pišu se u **terminalu računala**, iz korijena repozitorija, a ne
 u ljusci `docker-shell`, jer same pokreću kontejner. U VS Codeu isto radi
-zadatak *LV7: izgradnja Buildroota* (*Terminal → Run Task…*), koji sam bira
+zadatak *LV7: izgradnja Buildroota (dodatni zadatak)* (*Terminal → Run Task…*), koji sam bira
 način: u prozoru priključenom na kontejner gradi u njemu (na macOS-u i
 Windowsu na volumenu `lab7_br`, koji `docker-shell` montira na `/br`), a u
 običnom prozoru pokreće kontejner kolegija. Na Linuxu bez slike kolegija gradi
-izravno, uz pakete navedene niže. Na putu C LV7 nije moguća; na kojem ćete je
-računalu izvesti, dogovorite s nastavnikom (*Put C*).
+izravno, uz pakete navedene niže.
 
 **Linux i WSL2** (u WSL2 i kad Docker dolazi iz Docker Desktopa) — istom
 skriptom kao za ostale vježbe. Kontejner tada radi
@@ -916,6 +953,7 @@ total ...
 ...  Image
 ...  fw_jump.bin
 ...  rootfs.ext4
+...  vmlinux
 make: Leaving directory '.../labs/lab7_linux_ota'
 ```
 
@@ -1062,8 +1100,8 @@ opisano gore, ali iz direktorija `build-hw`
 
 Na klupi su logički analizatori s čipom Cypress FX2 (osam kanala, do 24 MHz),
 a koriste se s programom PulseView (*PulseView: pregled signala*). U emulatoru
-vam ne trebaju, a u LV3 analizator je neobvezan; primjeri snimki s predavanja
-5. tjedna dani su u `labs/lab3_bme280/captures`.
+vam ne trebaju, a uz pločicu su neobvezni i u LV3 i u LV4; primjeri snimki s
+predavanja 5. tjedna dani su u `labs/lab3_bme280/captures`.
 
 **Instalacija.** Uz PulseView analizator treba još:
 
@@ -1121,8 +1159,8 @@ razdjelnik (hub) i probajte drugi kabel.
 signala pojave se START, adresa, podatkovni bajtovi i ACK/NACK, isti slijed
 koji se na predavanju 5. tjedna dekodira ručno. Za LV4 dekoder *PWM* na kanalu D0 ispisuje period
 i faktor ispune svakog impulsa; iste vrijednosti možete očitati i pokazivačima
-(*cursors*). Za predaju priložite snimku zaslona ili spremljenu snimku
-(*File → Save*, datoteka `.sr`).
+(*cursors*). Ta je snimka neobvezna i ne ocjenjuje se; sačuvati je možete kao
+snimku zaslona ili kao datoteku (*File → Save*, datoteka `.sr`).
 
 ## Česti problemi
 

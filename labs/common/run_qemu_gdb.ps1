@@ -5,6 +5,8 @@
 #
 # Usage, in the "ESP-IDF 5.5 PowerShell" shortcut, from the project directory:
 #     ../../common/run_qemu_gdb.ps1 build
+#     ../../common/run_qemu_gdb.ps1 -Net build   (Lab 6: adds the emulated
+#                                                Ethernet card, as run_qemu_net.ps1)
 #
 # flash.bin is (re)merged on every run, as in run_qemu_gdb.sh. QEMU runs
 # until you quit it (Ctrl-A then X) or GDB kills it; output also goes to
@@ -13,13 +15,14 @@
 # ASCII only: Windows PowerShell 5.1 reads scripts without a BOM as ANSI.
 
 param(
+    [switch]$Net,
     [Parameter(Position = 0)][string]$BuildDir
 )
 $Timeout = 0   # no time limit: QEMU waits for GDB
 
 $Me = "run_qemu_gdb.ps1"
 if (-not $BuildDir) {
-    [Console]::Error.WriteLine("Usage: $Me <build_dir>")
+    [Console]::Error.WriteLine("Usage: $Me [-Net] <build_dir>")
     exit 1
 }
 if (-not (Test-Path -PathType Container $BuildDir)) {
@@ -87,7 +90,8 @@ Write-Host "riscv32-esp-elf-gdb $rel -ex `"target remote :1234`""
 # stays on this console, so Ctrl-A then X still reaches it.
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $Qemu.Source
-$psi.Arguments = "-M esp32c3 -nographic -s -S -drive `"file=$FlashBin,if=mtd,format=raw`""
+$NetArgs = $(if ($Net) { "-nic user,model=open_eth " } else { "" })
+$psi.Arguments = "-M esp32c3 -nographic -s -S $NetArgs-drive `"file=$FlashBin,if=mtd,format=raw`""
 $psi.UseShellExecute = $false
 $psi.RedirectStandardOutput = $true
 $psi.RedirectStandardError = $true

@@ -164,8 +164,8 @@
       }
     },
     {
-      "label": "LV7: izgradnja Buildroota / Buildroot build",
-      "detail": "30-60 min prvi put / the first time",
+      "label": "LV7: izgradnja Buildroota (dodatni zadatak) / Buildroot build (extra task)",
+      "detail": "neobvezno, 30-60 min prvi put; inače gotove slike iz arhive / optional, 30-60 min the first time; otherwise the prebuilt images from the archive",
       "type": "process",
       "command": "bash",
       "args": [
@@ -184,6 +184,36 @@
         ]
       },
       "problemMatcher": []
+    },
+    {
+      "label": "LV7: QEMU za GDB / QEMU for GDB",
+      "detail": "gotove slike iz artifacts/, emulator čeka; debugger spaja F5 (LV7) / prebuilt images in artifacts/, the emulator waits; F5 (LV7) attaches the debugger",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/scripts/vscode-task.sh",
+        "lab7-gdb"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\vscode-task.ps1",
+          "lab7-gdb"
+        ]
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "base": "$gcc",
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "^== ",
+          "endsPattern": "gdbstub on :1234"
+        }
+      }
     },
     {
       "label": "menuconfig",

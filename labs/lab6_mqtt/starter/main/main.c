@@ -1,37 +1,20 @@
 /*
- * Lab 6 -- MQTT over TLS through emulated Ethernet (STARTER)
+ * Lab 6 -- MQTT over TLS (starter)
  *
- * Ugradbeni racunalni sustavi -- Lab 6: MQTT/TLS telemetry
+ * Connects to the course broker over TLS and publishes one sensor sample
+ * as JSON every 2 s. Network, sensor, event handler and the wait for the
+ * connection are given.
  *
- * What is GIVEN here:
- *   - Network bring-up: openeth + DHCP via example_connect()
- *     (blocks until an IPv4 address is acquired; under QEMU that
- *     is 10.0.2.15, gateway 10.0.2.2).
- *   - Sensor bring-up: bme280_init() + a read loop producing T/P/H
- *     samples from the shared bme280_sim (same synthetic source as
- *     Lab 5).
- *
- * What YOU must add (see the TODOs):
- *   TODO 1 (TLS client config + start): point esp-mqtt at the
- *      broker (address from CONFIG_LAB6_BROKER_HOST, port 8883;
- *      10.0.2.2 under QEMU), give it the CA certificate to verify
- *      it, then start the client. The CA cert is embedded from
- *      main/certs/ca.crt (EMBED_TXTFILES in main/CMakeLists.txt)
- *      -- generate it first with broker/gen_certs.sh.
- *   TODO 2 (event handler): on MQTT_EVENT_CONNECTED print
- *      "LAB6 OK connected=1".
- *   TODO 3 (JSON payload + publish): every 2 s format one sample
- *      as JSON, publish it to "vuka/sensors/telemetry" and print
- *      "LAB6 OK published=<n>" (the smoke test greps for both).
- *
- * Reference: ESP-IDF esp-mqtt (esp_mqtt_client_*),
- * examples/protocols/mqtt/ssl.
+ * What you write (manual, tasks T1 and T2):
+ *   TODO 1 (T1)  client configuration with TLS, then init, register, start
+ *   TODO 2 (T1)  log "LAB6 OK connected=1" when the client connects
+ *   TODO 3 (T2)  JSON payload, publish with qos 1, count and log it
  */
 #include <stdio.h>
-#include <string.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/event_groups.h"
 #include "esp_log.h"
 #include "esp_event.h"
 #include "esp_netif.h"
@@ -43,14 +26,33 @@
 
 static const char *TAG = "lab6";
 
-/* CA certificate embedded from certs/ca.crt (EMBED_TXTFILES in
- * CMakeLists). Pass ca_crt_start to
- * cfg.broker.verification.certificate for TLS. */
+/* CA certificate from main/certs/ca.crt, embedded at build time
+ * (EMBED_TXTFILES in main/CMakeLists.txt). */
 extern const uint8_t ca_crt_start[] asm("_binary_ca_crt_start");
 extern const uint8_t ca_crt_end[]   asm("_binary_ca_crt_end");
 
 #define TELEMETRY_TOPIC     "vuka/sensors/telemetry"
 #define PUBLISH_PERIOD_MS   2000
+
+static EventGroupHandle_t s_events;
+#define CONNECTED_BIT       BIT0
+
+/* Called by the esp-mqtt task for every client event. */
+static void mqtt_event_handler(void *arg, esp_event_base_t base,
+                               int32_t event_id, void *event_data)
+{
+    switch ((esp_mqtt_event_id_t)event_id) {
+    case MQTT_EVENT_CONNECTED:
+        /* TODO 2: log "LAB6 OK connected=1" (ESP_LOGI with TAG). */
+        xEventGroupSetBits(s_events, CONNECTED_BIT);
+        break;
+    case MQTT_EVENT_DISCONNECTED:
+        ESP_LOGW(TAG, "mqtt disconnected");
+        break;
+    default:
+        break;
+    }
+}
 
 void app_main(void)
 {
@@ -58,60 +60,35 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
 
-    /* GIVEN: network bring-up (openeth + DHCP). Blocks until an IP
-     * is acquired. */
-    ESP_LOGI(TAG, "Ugradbeni racunalni sustavi -- "
-                  "Lab 6 (starter): bringing up network");
-    ESP_ERROR_CHECK(example_connect());
-
-    /* GIVEN: sensor bring-up. */
+    ESP_LOGI(TAG, "Ugradbeni racunalni sustavi -- Lab 6: "
+                  "bringing up network");
+    ESP_ERROR_CHECK(example_connect());     /* DHCP: 10.0.2.15 in QEMU */
     ESP_ERROR_CHECK(bme280_init());
+    s_events = xEventGroupCreate();
 
-    /* TODO 1: create and start an esp-mqtt client, configured for
-     *   TLS. Fill in an esp_mqtt_client_config_t: point
-     *   cfg.broker.address.uri at the TLS broker,
-     *   "mqtts://" CONFIG_LAB6_BROKER_HOST ":8883" (adjacent
-     *   string literals; the default host 10.0.2.2 is this
-     *   computer as QEMU sees it), and give it the embedded CA
-     *   certificate for server verification via the two
-     *   cfg.broker.verification.certificate / .certificate_len
-     *   fields -- ca_crt_start/ca_crt_end above are exactly what
-     *   those two fields need (mind the pointer cast and the length
-     *   arithmetic). Then call esp_mqtt_client_init(&cfg), register
-     *   an event handler, and start the client with
-     *   esp_mqtt_client_start().
-     *   (Leave CONFIG_LAB6_PLAINTEXT off: the course broker
-     *    listens only on 8883, with TLS.)
-     *
-     * TODO 2: in the event handler, on MQTT_EVENT_CONNECTED, log
-     *   "LAB6 OK connected=1" and signal the publish loop (e.g. an
-     *   EventGroup).
-     */
+    /* TODO 1: create the MQTT client `client` and start it (manual, T1).
+     *   - esp_mqtt_client_config_t: broker URI "mqtts://" + the Kconfig
+     *     option CONFIG_LAB6_BROKER_HOST + ":8883", and the embedded CA
+     *     (ca_crt_start, ca_crt_end above) in cfg.broker.verification
+     *   - esp_mqtt_client_init(), then esp_mqtt_client_register_event()
+     *     with mqtt_event_handler, then esp_mqtt_client_start() */
+    (void)mqtt_event_handler;   /* delete this line in TODO 1 */
+
+    ESP_LOGI(TAG, "waiting for the broker");
+    xEventGroupWaitBits(s_events, CONNECTED_BIT, pdFALSE, pdTRUE,
+                        portMAX_DELAY);
 
     int published = 0;
     for (;;) {
-        float temp_c = 0.0f, press_hpa = 0.0f, hum_pct = 0.0f;
-        esp_err_t err = bme280_read(&temp_c, &press_hpa, &hum_pct);
-        if (err == ESP_OK) {
-            /* Local readout so the starter builds and boots
-             * as-is. */
-            ESP_LOGI(TAG,
-                     "sample T=%.1fC P=%.1fhPa H=%.1f%% "
-                     "(not yet published)",
-                     temp_c, press_hpa, hum_pct);
-
-            /* TODO 3: format this sample as JSON and publish it
-             *   to TELEMETRY_TOPIC with
-             *   esp_mqtt_client_publish(..., qos=1); "seq" in
-             *   the JSON is published + 1. On success (msg_id >= 0)
-             *   increment `published` and log
-             *   "LAB6 OK published=%d"; otherwise log
-             *   "publish failed (msg_id=%d)" (needed in T4). */
-            (void)published;
-            (void)TELEMETRY_TOPIC;
-        } else {
-            ESP_LOGE(TAG, "bme280_read failed: %s",
-                     esp_err_to_name(err));
+        float temp_c, press_hpa, hum_pct;
+        if (bme280_read(&temp_c, &press_hpa, &hum_pct) == ESP_OK) {
+            /* TODO 3: publish this sample (manual, T2).
+             *   - JSON with "seq" (published + 1), "temp_c", "press_hpa",
+             *     "hum_pct", one decimal each (snprintf)
+             *   - esp_mqtt_client_publish() to TELEMETRY_TOPIC, qos 1
+             *   - if it returns msg_id >= 0: count it in `published` and
+             *     log "LAB6 OK published=<published>" */
+            (void)published;    /* delete this line in TODO 3 */
         }
         vTaskDelay(pdMS_TO_TICKS(PUBLISH_PERIOD_MS));
     }

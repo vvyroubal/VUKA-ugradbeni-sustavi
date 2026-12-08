@@ -1,5 +1,5 @@
 /*
- * adc_sim.c -- synthetic lab_adc.h implementation (QEMU / CI path).
+ * adc_sim.c -- synthetic lab_adc.h implementation (QEMU path).
  *
  * Ugradbeni racunalni sustavi -- Lab 4: ADC histograms, two-point
  * calibration, PWM

@@ -1,5 +1,5 @@
 /*
- * bme280_sim.c -- synthetic bme280.h implementation (QEMU / CI path).
+ * bme280_sim.c -- synthetic bme280.h implementation (QEMU path).
  *
  * Ugradbeni racunalni sustavi -- Lab 3: BME280 (I2C)
  *

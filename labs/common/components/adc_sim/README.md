@@ -2,12 +2,12 @@
 
 Synthetic implementation of the shared `lab_adc.h` API (see
 `labs/common/components/lab_adc_defs`), used wherever a real analog signal is
-not available: QEMU (no ADC input device), CI, or bench-free desk work.
+not available: QEMU (no ADC input device) or bench-free desk work.
 
 ## Sim vs. real driver selection mechanism
 
 Both this component's `src/adc_sim.c` and the lab4 project's real driver
-(`main/lab_adc_oneshot.c`, solution and starter alike) implement the exact
+(`main/lab_adc_oneshot.c`) implement the exact
 same two functions, `lab_adc_init()` and `lab_adc_read_raw()`. Only one of
 them may ever be compiled into a given firmware image, or the link step
 fails with duplicate symbols.

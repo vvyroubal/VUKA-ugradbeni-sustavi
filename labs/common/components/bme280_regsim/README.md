@@ -25,8 +25,8 @@ driver uses the real bus.
   `measuring` bit set; the following ones do not.
 - Writes to `reset` (`0xE0`) and `status` are ignored.
 
-What a mistake in Lab 3 looks like (measured in QEMU with the solution
-changed accordingly):
+What a mistake in Lab 3 looks like (measured in QEMU with a correct
+driver changed accordingly):
 
 | Mistake | `adc:` line | `LAB3 OK` line |
 |---|---|---|

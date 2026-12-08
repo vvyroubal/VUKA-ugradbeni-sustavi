@@ -1,4 +1,4 @@
-# adc_sim -- synthetic lab_adc.h implementation for QEMU/CI (no analog input
+# adc_sim -- synthetic lab_adc.h implementation for QEMU (no analog input
 # exists under QEMU emulation).
 #
 # Kconfig-gated: the entire src file is wrapped in

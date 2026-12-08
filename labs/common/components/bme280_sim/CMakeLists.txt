@@ -1,4 +1,4 @@
-# bme280_sim -- synthetic bme280.h implementation for QEMU/CI (no I2C bus
+# bme280_sim -- synthetic bme280.h implementation for QEMU (no I2C bus
 # exists under QEMU emulation).
 #
 # Kconfig-gated: the entire src file is wrapped in

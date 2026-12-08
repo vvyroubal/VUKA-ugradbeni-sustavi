@@ -1,7 +1,7 @@
 # ⚠️ Demo signing key — NOT a secret
 
 `demo_signing_key.INSECURE.pem` is a throwaway RSA private key committed **on
-purpose** so the Lab 7 OTA exercise and its `qemu_smoke.sh` run reproducibly out
+purpose** so the Lab 7 OTA exercise runs reproducibly out
 of the box. Because it is public it provides **zero security** — anyone can forge
 a bundle that verifies.
 

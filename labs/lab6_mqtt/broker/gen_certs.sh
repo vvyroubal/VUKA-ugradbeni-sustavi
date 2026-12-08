@@ -16,7 +16,7 @@
 #               CN=10.0.2.2 and subjectAltName = IP:10.0.2.2, IP:127.0.0.1
 #               plus every IP given on the command line
 #               (10.0.2.2 is the QEMU user-mode host alias the guest connects
-#                to; 127.0.0.1 lets you smoke the broker from the host too).
+#                to; 127.0.0.1 lets you test the broker from the host too).
 #
 # The CA cert is also copied to the starter/ project (and, in the instructor
 # repository, to nastavnik/lab6_mqtt/solution/) at main/certs/ca.crt, where each project's CMakeLists embeds it into the firmware

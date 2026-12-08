@@ -32,8 +32,8 @@
  */
 #include "sdkconfig.h"
 #if CONFIG_LAB_SIM_BME280
-/* An sdkconfig from before November 2026 still selects the old
- * synthetic sensor (bme280_sim) and would hide this driver. */
+/* An sdkconfig that still selects the synthetic sensor (bme280_sim,
+ * Labs 5 and 6) would hide this driver. */
 #error "Lab 3: stale configuration -- delete sdkconfig and build/, then build again"
 #endif
 

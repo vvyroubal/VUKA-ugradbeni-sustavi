@@ -10,8 +10,7 @@
 # which gives the guest a SLIRP user-mode network: the guest DHCPs 10.0.2.15,
 # the gateway/host alias is 10.0.2.2, and TCP connections to 10.0.2.2:<port>
 # are NAT-forwarded to services listening on the QEMU *host's* loopback (e.g.
-# a broker started by qemu_smoke.sh in the same container). Proven on esp32c3
-# in this QEMU build — see docs/decisions/qemu-network.md ("data-plane spike").
+# the Lab 6 broker).
 #
 # run_qemu.sh deliberately stays network-free per its own contract; this is the
 # networked sibling used by Lab 6. Exit-code semantics are identical to

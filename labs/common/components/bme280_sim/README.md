@@ -13,8 +13,7 @@ Lab 3 does **not** use this component: there the students write the
 driver (`main/bme280_i2c.c`), its `sdkconfig.defaults` turns
 `CONFIG_LAB_SIM_BME280` off, and in QEMU the driver reads the simulated
 register map of `bme280_regsim` instead of the I2C bus. A Lab 3
-`sdkconfig` that still has `CONFIG_LAB_SIM_BME280=y` (created before the
-2026-11 redesign) stops the build with an `#error` asking to delete
+`sdkconfig` that still has `CONFIG_LAB_SIM_BME280=y` stops the build with an `#error` asking to delete
 `sdkconfig` and `build/`.
 
 ## Synthetic data model

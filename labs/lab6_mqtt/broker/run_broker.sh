@@ -14,9 +14,7 @@
 # so the guest reaches this broker; on a real board point it at the host's LAN
 # IP and regenerate the server cert with that IP in the SAN.
 #
-# This is the interactive/manual broker for the real TLS lab. The automated
-# qemu_smoke.sh does NOT use this (it cannot rely on Docker being available
-# inside the build container) — it runs a tiny plaintext broker instead.
+# This is the broker for the TLS lab.
 
 set -euo pipefail
 

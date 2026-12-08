@@ -2,7 +2,7 @@
 # lab7-selftest — print the running system's OTA identity as a one-line marker.
 #
 # Reads the version marker written into this rootfs and echoes it in the compact
-# form the qemu smoke test greps for, e.g.  LAB7 OK version=2 slot=b
+# form, e.g.  LAB7 OK version=2 slot=b
 # (major version only; slot letter lower-cased).
 set -eu
 

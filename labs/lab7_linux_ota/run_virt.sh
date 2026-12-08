@@ -3,7 +3,7 @@
 #
 # Usage: run_virt.sh [--gdb] [artifacts_dir] [timeout_seconds]
 #   artifacts_dir    default: artifacts/ next to this script
-#   timeout_seconds  default 0 = interactive; a positive value is used by qemu_smoke.sh
+#   timeout_seconds  default 0 = interactive; a positive value stops QEMU after that many seconds
 #   --gdb            start halted with the GDB stub on :1234 and print the connect command
 #
 # The three boot components are the QEMU arguments below: -bios fw_jump.bin

@@ -82,7 +82,8 @@ if [ "${1:-}" = lab7-gdb ]; then
   echo "== run_virt.sh --gdb   (in labs/lab7_linux_ota)"
   if [ ! -f /.dockerenv ] && ! command -v "${QEMU_RISCV32:-/usr/bin/qemu-system-riscv32}" >/dev/null 2>&1 \
      && ! command -v qemu-system-riscv32 >/dev/null 2>&1 && command -v docker >/dev/null 2>&1; then
-    echo "vscode-task.sh: with Docker, debug from VS Code attached to the course container (README, \"Rad u VS Codeu\")" >&2
+    echo "vscode-task.sh: Lab 7 needs the upstream qemu-system-riscv32: install qemu-system-misc (path B, README LV7)," >&2
+    echo "  or debug from VS Code attached to the course container (path A, README \"Rad u VS Codeu\")" >&2
     exit 1
   fi
   exec bash labs/lab7_linux_ota/run_virt.sh --gdb

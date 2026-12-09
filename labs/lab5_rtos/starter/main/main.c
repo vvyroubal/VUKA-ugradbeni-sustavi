@@ -3,9 +3,9 @@
  *
  * Runs the three parts of the lab one after another, in one image:
  *   run_pipeline()   pipeline.c   T1: queues between tasks   TODO 1a, 1b
- *   run_race()       race.c       T2: race condition, mutex  TODO 2a, 2b
+ *   run_race()       race.c       T2: race condition, mutex  TODO 2
  *   run_inversion()  inversion.c  T3: priority inversion     TODO 3
- * One run takes about 22 s. This file stays as it is.
+ * One run takes about 21 s. This file stays as it is.
  */
 #include "esp_log.h"
 

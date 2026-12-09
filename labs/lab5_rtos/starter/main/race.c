@@ -7,7 +7,7 @@
  * and with s_race_mutex, and prints how many increments were lost.
  *
  * What you write (manual, task T2):
- *   TODO 2a, 2b  take and give s_race_mutex around read-yield-write
+ *   TODO 2  guard read-yield-write with s_race_mutex (second run only)
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -43,20 +43,17 @@ static void race_worker(void *arg)
     }
 
     for (int i = 0; i < RACE_ITER; i++) {
-        if (s_use_mutex) {
-            /* TODO 2a (T2): take s_race_mutex -- xSemaphoreTake(),
-             * timeout portMAX_DELAY. */
-        }
+        /* TODO 2 (T2): when s_use_mutex is true, make the read,
+         * the yield and the write below one critical section with
+         * s_race_mutex: xSemaphoreTake (timeout portMAX_DELAY),
+         * then xSemaphoreGive. When s_use_mutex is false, leave
+         * them unprotected. */
 
         uint32_t tmp = s_shared_counter;      /* read */
         if (i % RACE_YIELD_EVERY == 0) {
             taskYIELD();                      /* other task runs */
         }
         s_shared_counter = tmp + 1;           /* write */
-
-        if (s_use_mutex) {
-            /* TODO 2b (T2): give it back -- xSemaphoreGive(). */
-        }
     }
 
     s_done[id] = true;

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# make_bundle.sh -- build a signed Lab 7 OTA bundle on the host.
+# make_bundle.sh -- build a signed demo OTA bundle on the host.
 #
 # usage: make_bundle.sh --in BASE.ext4 --version X.Y.Z --slot a|b
 #                       [--key PRIVATE.pem] [--out BUNDLE.tar]
 #
 # The bundle is a tar of rootfs.ext4 (a copy of BASE.ext4 whose
-# /etc/lab7-release says the new version and slot), rootfs.ext4.sig (its
+# /etc/demo-release says the new version and slot), rootfs.ext4.sig (its
 # RSA-SHA256 signature) and version. ota-apply on the device checks the
 # signature with the public key in its rootfs before it writes anything.
 # The default key is the committed demo key: public, so no real security.
@@ -43,10 +43,10 @@ trap 'rm -rf "$WORK"' EXIT
 # 1. copy the base image and rewrite its version marker with debugfs
 #    (edits the ext4 image directly: no mount, no root).
 cp "$IN" "$WORK/rootfs.ext4"
-printf 'LAB7_VERSION=%s\nLAB7_SLOT=%s\n' "$VERSION" "$SLOT_UP" > "$WORK/lab7-release"
+printf 'DEMO_VERSION=%s\nDEMO_SLOT=%s\n' "$VERSION" "$SLOT_UP" > "$WORK/demo-release"
 debugfs -w "$WORK/rootfs.ext4" >/dev/null 2>&1 <<EOF
-rm /etc/lab7-release
-write $WORK/lab7-release /etc/lab7-release
+rm /etc/demo-release
+write $WORK/demo-release /etc/demo-release
 quit
 EOF
 

@@ -1,2 +1,2 @@
-name: LAB7
-desc: Lab 7 embedded-Linux + OTA external tree (RISC-V riscv32 qemu virt)
+name: DEMO
+desc: Demo embedded-Linux + OTA external tree (RISC-V riscv32 qemu virt)

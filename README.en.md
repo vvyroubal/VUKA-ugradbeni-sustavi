@@ -1002,7 +1002,7 @@ allow access on private networks. `mosquitto_sub` and `mosquitto_pub` are in
 `C:\Program Files\mosquitto`, so the Lab 6 manual's command, from
 `labs\lab6_mqtt\starter`, reads:
 ```powershell
-& "C:\Program Files\mosquitto\mosquitto_sub.exe" -h 127.0.0.1 -p 8883 --cafile ../broker/certs/ca.crt -t "vuka/sensors/#" -v
+& "C:\Program Files\mosquitto\mosquitto_sub.exe" -h 127.0.0.1 -p 8883 --cafile ../broker/certs/ca.crt -t "demo/sensors/#" -v
 ```
 
 ## Updating the repository

@@ -1,8 +1,8 @@
-# Lab 7 — signed A/B OTA (host tools)
+# Demo system — signed A/B OTA (host tools)
 
-The host side of the Lab 7 over-the-air update. The device side, `ota-apply`
-and the public key it trusts (`/etc/lab7/ota_pub.pem`), is built into the root
-filesystem from `../buildroot/board/lab7/rootfs_overlay/`. Every step is a few
+The host side of the demo system's over-the-air update. The device side, `ota-apply`
+and the public key it trusts (`/etc/demo/ota_pub.pem`), is built into the root
+filesystem from `../buildroot/board/demo/rootfs_overlay/`. Every step is a few
 lines of shell that you can read.
 
 | File | Runs on | What it does |
@@ -11,7 +11,7 @@ lines of shell that you can read.
 | `make_bundle.sh` | host | build a signed update bundle from a rootfs image |
 | `keys/` | host | the **demo** signing key pair (see the warning below) |
 | `ota-apply` (overlay, `/usr/bin`) | device | check the bundle's signature, write it to the inactive slot, mark that slot active |
-| `lab7-selftest` (overlay, `/usr/bin`) | device | print `LAB7 OK version=N slot=x` |
+| `demo-selftest` (overlay, `/usr/bin`) | device | print `DEMO OK version=N slot=x` |
 
 ## Disks and slots
 
@@ -22,7 +22,7 @@ After `ota-boot-select.sh init`, `../run_virt.sh` gives the device up to four di
 | `/dev/vda` | active slot (`rootfs_a.ext4` or `rootfs_b.ext4`) | the running root filesystem |
 | `/dev/vdb` | inactive slot | where `ota-apply` writes |
 | `/dev/vdc` | `bootenv` (first byte `a` or `b`) | which slot boots next |
-| `/dev/vdd` | an update bundle | only with `LAB7_VDD=<bundle>` |
+| `/dev/vdd` | an update bundle | only with `DEMO_VDD=<bundle>` |
 
 The host decides which file is `vda` when QEMU starts, so `ota-apply` always
 writes `/dev/vdb` and flips `/dev/vdc`. A `reboot` inside the device restarts
@@ -40,13 +40,13 @@ A plain tar (`tar tvf` lists it): `rootfs.ext4` (the new image),
 ota/ota-boot-select.sh init
 ota/make_bundle.sh --in artifacts/rootfs.ext4 --version 2.0.0 --slot b \
                    --out artifacts/ota_v2.tar
-LAB7_VDD=artifacts/ota_v2.tar ./run_virt.sh   # device: ota-apply /dev/vdd; poweroff
-./run_virt.sh                                 # device: lab7-selftest -> LAB7 OK version=2 slot=b
+DEMO_VDD=artifacts/ota_v2.tar ./run_virt.sh   # device: ota-apply /dev/vdd; poweroff
+./run_virt.sh                                 # device: demo-selftest -> DEMO OK version=2 slot=b
 ```
 
 Tamper test: change one byte inside the image part of a bundle (1 MiB in) and
 apply it. The signature no longer matches, so `ota-apply` prints
-`LAB7 OK tamper=rejected`, exits with 1 and writes nothing: it checks the
+`DEMO OK tamper=rejected`, exits with 1 and writes nothing: it checks the
 signature before it touches a slot.
 
 ## What this scheme leaves out
@@ -58,7 +58,7 @@ signature before it touches a slot.
   whoever can change the image can change the key. A real product anchors a
   hash of the key in storage that cannot be rewritten (eFuses on the ESP32-C3).
 - **Only `rootfs.ext4` is signed.** The `version` file is only printed, and
-  `LAB7_SLOT` in the image is a label, not where the image goes. A real system
+  `DEMO_SLOT` in the image is a label, not where the image goes. A real system
   signs a manifest with the version and refuses older versions.
 - **Only the rootfs is A/B.** Both slots boot the same `artifacts/Image`, so an
   update never changes the kernel.
@@ -75,7 +75,7 @@ manual's extra task), because the public key is inside the rootfs:
 ```sh
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out my_key.pem
 openssl rsa -in my_key.pem -pubout \
-  -out ../buildroot/board/lab7/rootfs_overlay/etc/lab7/ota_pub.pem
+  -out ../buildroot/board/demo/rootfs_overlay/etc/demo/ota_pub.pem
 make -C .. -f Makefile.buildroot rootfs      # put the new public key in the image
 ./make_bundle.sh --key my_key.pem ...
 ```

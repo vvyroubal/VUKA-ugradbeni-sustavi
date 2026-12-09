@@ -1,12 +1,12 @@
-# Lab 7 defconfig — RISC-V (riscv32) QEMU 'virt' embedded Linux target.
+# Demo-system defconfig — RISC-V (riscv32) QEMU 'virt' embedded Linux target.
 #
 # Base: Buildroot's upstream qemu_riscv32_virt_defconfig (riscv32 core, OpenSBI
-# firmware, Linux 6.12.x, ext2/4 rootfs, DHCP on eth0). Lab 7 adds, on top of
+# firmware, Linux 6.12.x, ext2/4 rootfs, DHCP on eth0). The demo adds, on top of
 # that base:
 #   - ext4 rootfs variant           (rootfs.ext4 image, for the A/B OTA scheme)
 #   - openssl + CLI, dropbear        (signed-image verification + ssh, task 13)
 #   - a fixed root password          (deterministic console/ssh login)
-#   - the Lab 7 rootfs overlay        (/etc/lab7-release version marker)
+#   - the demo rootfs overlay        (/etc/demo-release version marker)
 # host-qemu is dropped: the embedded-course container ships an upstream
 # qemu-system-riscv32 (qemu-system-misc) that provides the generic '-M virt'
 # board (the Espressif fork does not), so we do not spend build time
@@ -31,7 +31,7 @@ BR2_TARGET_OPENSBI_CUSTOM_VERSION=y
 BR2_TARGET_OPENSBI_CUSTOM_VERSION_VALUE="1.6"
 BR2_TARGET_OPENSBI_PLAT="generic"
 
-# --- Lab 7 additions ---
+# --- Demo additions ---
 # ext4 rootfs (rootfs.ext4; rootfs.ext2 stays as a symlink)
 BR2_TARGET_ROOTFS_EXT2_4=y
 
@@ -43,5 +43,5 @@ BR2_PACKAGE_OPENSSL=y
 BR2_PACKAGE_LIBOPENSSL_BIN=y
 BR2_PACKAGE_DROPBEAR=y
 
-# Lab 7 rootfs overlay (/etc/lab7-release, later OTA helpers)
-BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_LAB7_PATH)/board/lab7/rootfs_overlay"
+# Demo rootfs overlay (/etc/demo-release, later OTA helpers)
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_DEMO_PATH)/board/demo/rootfs_overlay"

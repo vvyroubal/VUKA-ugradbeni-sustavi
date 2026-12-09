@@ -1,5 +1,5 @@
 #!/bin/sh
-# ota-apply — verify and install a signed A/B OTA bundle on the Lab 7 target.
+# ota-apply — verify and install a signed A/B OTA bundle on the demo target.
 #
 # Usage:  ota-apply [bundle]        (bundle defaults to /dev/vdd)
 #
@@ -12,7 +12,7 @@
 #
 # Trust model (deliberately simple — this is a teaching artifact):
 #   * The trust anchor is the PUBLIC key baked into this rootfs at
-#     /etc/lab7/ota_pub.pem. We verify the image SIGNATURE against it; a bundle
+#     /etc/demo/ota_pub.pem. We verify the image SIGNATURE against it; a bundle
 #     that does not verify is rejected and the system is left untouched. This is
 #     "sign the image, not the channel" — integrity travels with the artifact.
 #   * A/B slots: the runner attaches the ACTIVE slot as /dev/vda (our root) and
@@ -23,7 +23,7 @@
 #     slot active = writing the other letter there; the host runner reads it on
 #     the next boot. (A real device would let its bootloader read/rollback this.)
 #   * Only rootfs.ext4 is signed. The `version` member is unsigned and only
-#     printed, and the LAB7_SLOT letter inside the image is a label chosen when
+#     printed, and the DEMO_SLOT letter inside the image is a label chosen when
 #     the bundle was built: we always write whichever slot is inactive.
 #   * Durability: the image is flushed to the slot (conv=fsync + sync) BEFORE the
 #     boot env is flipped, and the flip is flushed too. Otherwise both writes sit
@@ -33,7 +33,7 @@
 #     the old slot and flip the marker back, so it is refused.
 set -eu
 
-PUB=/etc/lab7/ota_pub.pem
+PUB=/etc/demo/ota_pub.pem
 SLOT_DEV=/dev/vdb          # runner guarantees: the INACTIVE slot's backing image
 BOOTENV=/dev/vdc          # runner guarantees: 1-byte boot-select env ('a'/'b')
 BUNDLE="${1:-/dev/vdd}"   # default: bundle attached as a raw virtio disk
@@ -60,7 +60,7 @@ IMG="$WORK/rootfs.ext4"; SIG="$WORK/rootfs.ext4.sig"; VER="$WORK/version"
 # --- verify BEFORE touching any slot ---
 if ! openssl dgst -sha256 -verify "$PUB" -signature "$SIG" "$IMG" \
      >/dev/null 2>&1; then
-  echo "LAB7 OK tamper=rejected"
+  echo "DEMO OK tamper=rejected"
   echo "ota-apply: signature verification FAILED — inactive slot left untouched" >&2
   exit 1
 fi

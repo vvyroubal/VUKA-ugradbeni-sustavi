@@ -7,7 +7,7 @@ a bundle that verifies.
 
 - `demo_signing_key.INSECURE.pem` — private key, used by `../make_bundle.sh`
 - `ota_signing_pub.pem` — matching public key (also baked into the rootfs at
-  `/etc/lab7/ota_pub.pem`, where the target uses it as the trust anchor)
+  `/etc/demo/ota_pub.pem`, where the target uses it as the trust anchor)
 
 **Never** commit or ship a real product's private signing key. It belongs offline
 (HSM / air-gapped signer); only the public half goes on the device. See the

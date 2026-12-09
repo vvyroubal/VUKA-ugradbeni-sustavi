@@ -969,7 +969,7 @@ na računalu na `127.0.0.1:8883`. Ako Windows upita, dopustite pristup u privatn
 mreži. `mosquitto_sub` i `mosquitto_pub` su u `C:\Program Files\mosquitto`, pa se
 naredba iz priručnika LV6, iz `labs\lab6_mqtt\starter`, piše ovako:
 ```powershell
-& "C:\Program Files\mosquitto\mosquitto_sub.exe" -h 127.0.0.1 -p 8883 --cafile ../broker/certs/ca.crt -t "vuka/sensors/#" -v
+& "C:\Program Files\mosquitto\mosquitto_sub.exe" -h 127.0.0.1 -p 8883 --cafile ../broker/certs/ca.crt -t "demo/sensors/#" -v
 ```
 
 ## Ažuriranje repozitorija

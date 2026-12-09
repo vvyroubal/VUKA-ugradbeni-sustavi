@@ -1,7 +1,7 @@
-# Makefile.buildroot — reproducible Buildroot build for Lab 7 (RISC-V riscv32 virt).
+# Makefile.buildroot — reproducible Buildroot build of the demo system (RISC-V riscv32 virt).
 #
-# WHAT: fetches a pinned Buildroot LTS tarball, configures it with the Lab 7
-#       BR2_EXTERNAL tree + lab7_defconfig, builds, and copies the boot
+# WHAT: fetches a pinned Buildroot LTS tarball, configures it with the demo
+#       BR2_EXTERNAL tree + demo_defconfig, builds, and copies the boot
 #       artifacts (Image, rootfs.ext4, fw_jump.bin) and the kernel's vmlinux
 #       (symbols for GDB) to ./artifacts/.
 #
@@ -47,7 +47,7 @@ BR_URL     := https://buildroot.org/downloads/$(BR_TARBALL)
 # sha256 of buildroot-2025.02.18.tar.xz, as published in its .sign file
 # (verify: shasum -a 256 <tarball>). 2025.02.18 rather than .9: its host-m4
 # 1.4.21 also builds on hosts with glibc 2.43 (e.g. Ubuntu 26.04), where the
-# older m4 fails in gnulib's string.h/stdlib.h (path B, Lab 7).
+# older m4 fails in gnulib's string.h/stdlib.h (path B).
 BR_SHA256  := e38ad1df6ea0479fff6419a87a64535d02131674d463be154a763ef725b55321
 
 # --- layout (all paths relative to this makefile's directory) ---
@@ -96,25 +96,25 @@ $(BR_STAMP): $(BR_DIR)/$(BR_TARBALL)
 
 extract: $(BR_STAMP)
 
-# --- 3. apply lab7_defconfig into the out-of-tree output dir ---
-# Re-applied only when .config is missing, lab7_defconfig is newer than it, the
+# --- 3. apply demo_defconfig into the out-of-tree output dir ---
+# Re-applied only when .config is missing, demo_defconfig is newer than it, the
 # source was (re)extracted, or EXT_TREE now names a different tree. So a
 # `make menuconfig` edit in output/.config survives `make all` until the next
-# lab7_defconfig change, which overwrites it.
+# demo_defconfig change, which overwrites it.
 #
 # The EXT_TREE stamp holds the path of the tree last configured from. Its
 # recipe runs every time but rewrites the file only when the path differs, so
 # its mtime -- and with it the reconfigure -- changes only on a switch to
 # another tree, whose defconfig may well be OLDER than the current .config.
-EXT_STAMP  := $(BR_OUTPUT)/.lab7-ext-tree
+EXT_STAMP  := $(BR_OUTPUT)/.demo-ext-tree
 
 $(EXT_STAMP): FORCE
 	@mkdir -p $(BR_OUTPUT)
 	@[ "$$(cat $@ 2>/dev/null)" = "$(EXT_TREE)" ] || echo "$(EXT_TREE)" > $@
 
-$(BR_OUTPUT)/.config: $(BR_STAMP) $(EXT_TREE)/configs/lab7_defconfig $(EXT_STAMP)
-	@echo "== configuring lab7_defconfig (BR2_EXTERNAL=$(EXT_TREE))"
-	$(BR_MAKE) lab7_defconfig
+$(BR_OUTPUT)/.config: $(BR_STAMP) $(EXT_TREE)/configs/demo_defconfig $(EXT_STAMP)
+	@echo "== configuring demo_defconfig (BR2_EXTERNAL=$(EXT_TREE))"
+	$(BR_MAKE) demo_defconfig
 
 FORCE:
 
@@ -147,9 +147,9 @@ artifacts: build
 	@echo "== artifacts ready:" && ls -la $(ARTIFACTS)
 
 # --- overlay-only rebuild (fast) ---
-# Re-apply the rootfs overlay (ota-apply, lab7-selftest, ota_pub.pem, the
+# Re-apply the rootfs overlay (ota-apply, demo-selftest, ota_pub.pem, the
 # version marker) and regenerate the images WITHOUT recompiling packages. Use
-# after editing board/lab7/rootfs_overlay/.
+# after editing board/demo/rootfs_overlay/.
 #
 # Buildroot does not track overlay-file changes, so we force a clean target
 # reassembly: delete every package's .stamp_target_installed AND the target dir,
@@ -167,7 +167,7 @@ rootfs:
 
 # --- 6. the prebuilt image archive for students ---
 # artifacts/lab7-images-<BR_VERSION>.tar.gz unpacks (in labs/lab7_linux_ota/)
-# into artifacts/: the four images, lab7_defconfig, SOURCES.txt (Buildroot
+# into artifacts/: the four images, demo_defconfig, SOURCES.txt (Buildroot
 # version and how to get the corresponding source: GPL) and SHA256SUMS
 # (check after unpacking: cd artifacts && sha256sum -c SHA256SUMS).
 # The archive's own sha256 is printed at the end; publish it next to the upload.
@@ -179,13 +179,13 @@ package: artifacts
 	rm -rf $(PKG_STAGE)
 	mkdir -p $(PKG_STAGE)/artifacts
 	cd $(ARTIFACTS) && cp -f $(PKG_FILES) $(PKG_STAGE)/artifacts/
-	cp -f $(EXT_TREE)/configs/lab7_defconfig $(PKG_STAGE)/artifacts/
+	cp -f $(EXT_TREE)/configs/demo_defconfig $(PKG_STAGE)/artifacts/
 	sed -e 's/@BR_VERSION@/$(BR_VERSION)/g' $(EXT_TREE)/SOURCES.txt.in \
 	    > $(PKG_STAGE)/artifacts/SOURCES.txt
 	$(BR_MAKE) -s --no-print-directory printvars \
 	    VARS="LINUX_VERSION OPENSBI_VERSION BUSYBOX_VERSION GLIBC_VERSION" \
 	    >> $(PKG_STAGE)/artifacts/SOURCES.txt
-	cd $(PKG_STAGE)/artifacts && sha256sum $(PKG_FILES) lab7_defconfig SOURCES.txt > SHA256SUMS
+	cd $(PKG_STAGE)/artifacts && sha256sum $(PKG_FILES) demo_defconfig SOURCES.txt > SHA256SUMS
 	tar -C $(PKG_STAGE) --sort=name --owner=0 --group=0 --numeric-owner \
 	    -czf $(ARTIFACTS)/$(PKG_NAME).tar.gz artifacts
 	rm -rf $(PKG_STAGE)

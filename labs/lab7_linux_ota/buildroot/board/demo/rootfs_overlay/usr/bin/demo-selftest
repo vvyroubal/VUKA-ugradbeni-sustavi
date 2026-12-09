@@ -1,0 +1,14 @@
+#!/bin/sh
+# demo-selftest — print the running system's OTA identity as a one-line marker.
+#
+# Reads the version marker written into this rootfs and echoes it in the compact
+# form, e.g.  DEMO OK version=2 slot=b
+# (major version only; slot letter lower-cased).
+set -eu
+
+. /etc/demo-release 2>/dev/null \
+  || { echo "demo-selftest: /etc/demo-release not found" >&2; exit 1; }
+
+ver=${DEMO_VERSION%%.*}
+slot=$(printf '%s' "${DEMO_SLOT:-?}" | tr 'A-Z' 'a-z')
+echo "DEMO OK version=$ver slot=$slot"

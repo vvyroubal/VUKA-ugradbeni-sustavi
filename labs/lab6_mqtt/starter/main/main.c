@@ -31,7 +31,7 @@ static const char *TAG = "lab6";
 extern const uint8_t ca_crt_start[] asm("_binary_ca_crt_start");
 extern const uint8_t ca_crt_end[]   asm("_binary_ca_crt_end");
 
-#define TELEMETRY_TOPIC     "vuka/sensors/telemetry"
+#define TELEMETRY_TOPIC     "demo/sensors/telemetry"
 #define PUBLISH_PERIOD_MS   2000
 
 static EventGroupHandle_t s_events;

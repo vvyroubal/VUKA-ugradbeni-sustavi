@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ota-boot-select.sh -- the Lab 7 A/B boot state on the host.
+# ota-boot-select.sh -- the demo A/B boot state on the host.
 #
 # The "boot env" is artifacts/bootenv, 512 bytes whose first byte is the active
 # slot letter (a or b). It stands in for a bootloader's slot-selection

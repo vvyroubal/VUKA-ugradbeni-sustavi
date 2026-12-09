@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_virt.sh -- boot the Lab 7 Linux image on QEMU's generic riscv32 'virt' board.
+# run_virt.sh -- boot the demo Linux image on QEMU's generic riscv32 'virt' board.
 #
 # Usage: run_virt.sh [--gdb] [artifacts_dir] [timeout_seconds]
 #   artifacts_dir    default: artifacts/ next to this script
@@ -10,7 +10,7 @@
 # (OpenSBI firmware), -kernel Image (Linux) and the root filesystem as /dev/vda.
 # With artifacts/bootenv present (after `ota/ota-boot-select.sh init`) the
 # active slot is /dev/vda, the inactive one /dev/vdb and bootenv /dev/vdc;
-# LAB7_VDD=<bundle> attaches an update bundle as /dev/vdd. Login: root / root.
+# DEMO_VDD=<bundle> attaches an update bundle as /dev/vdd. Login: root / root.
 
 set -u
 
@@ -81,9 +81,9 @@ if [ -n "$VDB" ]; then
   QEMU_ARGS+=( -drive "file=$VDB,format=raw,id=hd1,if=none"     -device virtio-blk-device,drive=hd1 )
   QEMU_ARGS+=( -drive "file=$BOOTENV,format=raw,id=env,if=none" -device virtio-blk-device,drive=env )
 fi
-if [ -n "${LAB7_VDD:-}" ]; then
-  [ -f "$LAB7_VDD" ] || { echo "run_virt.sh: LAB7_VDD='$LAB7_VDD' not found" >&2; exit 1; }
-  QEMU_ARGS+=( -drive "file=$LAB7_VDD,format=raw,id=bundle,if=none" -device virtio-blk-device,drive=bundle )
+if [ -n "${DEMO_VDD:-}" ]; then
+  [ -f "$DEMO_VDD" ] || { echo "run_virt.sh: DEMO_VDD='$DEMO_VDD' not found" >&2; exit 1; }
+  QEMU_ARGS+=( -drive "file=$DEMO_VDD,format=raw,id=bundle,if=none" -device virtio-blk-device,drive=bundle )
 fi
 QEMU_ARGS+=( -netdev user,id=net0 -device virtio-net-device,netdev=net0 -nographic )
 
@@ -102,7 +102,7 @@ if [ "$GDB" = 1 ]; then
   exec "$QEMU_BIN" "${QEMU_ARGS[@]}" -s -S
 fi
 
-echo "== booting Lab 7 riscv32 virt image [$MODE] via $QEMU_BIN (login: root/root; Ctrl-A X to quit QEMU)"
+echo "== booting demo riscv32 virt image [$MODE] via $QEMU_BIN (login: root/root; Ctrl-A X to quit QEMU)"
 if [ "$TIMEOUT" -gt 0 ] 2>/dev/null; then
   # --foreground: see labs/common/run_qemu.sh (QEMU stops on SIGTTOU otherwise)
   exec timeout --foreground "$TIMEOUT" "$QEMU_BIN" "${QEMU_ARGS[@]}"

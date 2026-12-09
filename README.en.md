@@ -84,7 +84,7 @@ board. **Docker** runs a **container**: an isolated Linux environment with the
 tools already installed, created from a prepared **image** (a template of the
 environment; the course image is called `embedded-course`); the tools in the
 container are the same on every computer. **WSL2** runs Linux (Ubuntu) inside
-Windows. On Windows, WSL2 and Docker Desktop need **virtualization**, the
+Windows. On Windows, WSL2 and Docker Desktop need **virtualisation**, the
 processor's ability to run another operating system; whether it is enabled is
 shown by Task Manager (Ctrl-Shift-Esc), *Performance* → *CPU*, line
 *Virtualization: Enabled*.
@@ -96,7 +96,7 @@ The instructions offer three paths:
 - **Path B — without Docker**: ESP-IDF is installed directly on Linux, in WSL2
   or on macOS; more steps, but it sees the board directly. Paths A and B can
   coexist.
-- **Path C — Windows without virtualization**: for computers on which WSL2 and
+- **Path C — Windows without virtualisation**: for computers on which WSL2 and
   Docker do not work; ESP-IDF is installed directly in Windows, and the course
   scripts run in PowerShell versions of the same name (`.ps1`).
 
@@ -106,7 +106,7 @@ The instructions offer three paths:
 - **macOS:** path A (Docker Desktop);
 - **Windows 10/11:** WSL2 with Ubuntu (*Step 0*), and path A inside it; if you
   will flash the board, add path B in WSL2 as well (*Flashing the board*);
-- **Windows on which virtualization does not work** (checked above): path C.
+- **Windows on which virtualisation does not work** (checked above): path C.
 
 On Windows, path A can also be run straight from PowerShell
 (`docker-shell.ps1`), without Ubuntu in WSL2. This is a secondary variant of
@@ -114,7 +114,7 @@ path A: it is enough for building and the emulator in Labs 1–5 and for Lab 7,
 but not for Lab 6; the board is then flashed with `esptool` from Windows. What
 each path covers:
 
-| | A: Docker (Linux, WSL2, macOS) | A: Docker (Windows, PowerShell) | B: without Docker (Linux, WSL2, macOS) | C: Windows without virtualization |
+| | A: Docker (Linux, WSL2, macOS) | A: Docker (Windows, PowerShell) | B: without Docker (Linux, WSL2, macOS) | C: Windows without virtualisation |
 |---|---|---|---|---|
 | Building and the emulator, Labs 1–5 | yes | yes | yes | yes |
 | Lab 6 (MQTT over TLS) | yes | no — use WSL2 | yes (the broker still runs in Docker) | yes, with Mosquitto for Windows |
@@ -166,7 +166,7 @@ path:
 | Linux | Git; for path A, Docker Engine (*Path A*) | `sudo` for packages | path A about 8 GB, path B about 7 GB |
 | macOS | Git; for path A, Docker Desktop (*Path A*) | when installing Docker Desktop | path A about 8 GB, path B about 7 GB |
 | Windows, WSL2 (paths A and B) | WSL2 with Ubuntu (`wsl --install`); for path A, Docker Desktop; for the board, `usbipd` (`winget install usbipd` or [GitHub](https://github.com/dorssel/usbipd-win/releases)) | for `wsl --install` and `usbipd` | Ubuntu a few GB; path A about 8 GB, path B about 7 GB |
-| Windows, Docker from PowerShell (path A) | [Git for Windows](https://git-scm.com/download/win) (or `winget install Git.Git`) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows 10 22H2 or Windows 11 23H2, 8 GB of RAM, virtualization enabled) | once, when Docker Desktop first turns on WSL2 | about 8 GB plus Docker Desktop |
+| Windows, Docker from PowerShell (path A) | [Git for Windows](https://git-scm.com/download/win) (or `winget install Git.Git`) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows 10 22H2 or Windows 11 23H2, 8 GB of RAM, virtualisation enabled) | once, when Docker Desktop first turns on WSL2 | about 8 GB plus Docker Desktop |
 | Windows, path C | Git for Windows, the ESP-IDF Tools Installer v5.5, the QEMU emulator and, for Lab 6, Mosquitto for Windows (all in the *Path C* section) | for Mosquitto (it installs as a service) | about 8 GB, plus a 1.6 GB download and about 0.3 GB per lab |
 
 **Linux.** Git on Debian and Ubuntu: `sudo apt-get install -y git` (Fedora:
@@ -186,13 +186,13 @@ item of the one you chose:
   app and choose a Linux user name and password (success: a prompt such as
   `name@computer:~$`). Every further command is typed
   in the Ubuntu terminal, and the repository is cloned into the Linux file
-  system (`~/`), never into `/mnt/c/...`. If virtualization is not enabled,
+  system (`~/`), never into `/mnt/c/...`. If virtualisation is not enabled,
   enable it in the BIOS/UEFI (*Intel VT-x*, *AMD-V*); if the processor does not
   support it, choose path C. Git is already installed in Ubuntu.
 - **Docker from PowerShell** (a secondary variant of path A, without Ubuntu in WSL2): Git for Windows
   and Docker Desktop from the table; the repository is cloned in PowerShell
   (below).
-- **Path C** (no virtualization): the installation and getting the repository
+- **Path C** (no virtualisation): the installation and getting the repository
   are in the *Path C* section; from this section only the table and the code
   editor apply to it.
 
@@ -315,8 +315,8 @@ projects.` If the emulator is already installed, `idf_tools.py` reports
 `Skipping qemu-riscv32@… (already installed)`. The check succeeds with the last
 line `verify.sh: PASS -- toolchain, build and QEMU all work`; if it is missing,
 see *Checking* and *Troubleshooting*. The installation uses
-**about 7 GB** (`~/esp-idf` 3.9 GB, `~/.espressif` 2.7 GB). In our test the
-build and QEMU also worked without the `ninja-build`, `gperf`, `ccache` and
+**about 7 GB** (`~/esp-idf` 3.9 GB, `~/.espressif` 2.7 GB). The build and
+QEMU also work without the `ninja-build`, `gperf`, `ccache` and
 `dfu-util` packages (ESP-IDF brings its own tools); if you have no `sudo`,
 the QEMU libraries matter most (`libgcrypt20`, `libglib2.0-0`,
 `libpixman-1-0`, `libsdl2-2.0-0`, `libslirp0`).
@@ -433,15 +433,15 @@ opens that directory in Windows Explorer (the address starts with
 `\\wsl.localhost\Ubuntu` or `\\wsl$\Ubuntu`), from where files can be opened and
 attached.
 
-## Path C: Windows without virtualization (no WSL2, no Docker)
+## Path C: Windows without virtualisation (no WSL2, no Docker)
 
 On paths A and B, skip this section and continue with *PulseView: viewing
 signals*.
 
 For computers on which WSL2 and Docker do not work because the processor does
-not support virtualization. First check whether it is merely switched off in the
+not support virtualisation. First check whether it is merely switched off in the
 BIOS/UEFI (*Intel VT-x* or *AMD-V*) — if it can be switched on, follow the WSL2
-instructions. The QEMU emulator does not need virtualization (it emulates the
+instructions. The QEMU emulator does not need virtualisation (it emulates the
 chip in software), so this path covers Labs 1–6 and the board; Lab 7 (embedded
 Linux) needs Linux, so do it on a computer with WSL2, Docker or Linux. Contact
 the instructor as soon as you choose path C and agree on which computer you
@@ -1062,37 +1062,11 @@ idf.py -p <port> flash monitor      # leave the monitor: Ctrl-]
 |---|---|---|
 | Linux, without Docker | `/dev/ttyACM0` | user in the `dialout` group: `sudo usermod -aG dialout $USER`, then log out and in |
 | Linux, Docker | `/dev/ttyACM0` | `URS_PORT=/dev/ttyACM0 ./scripts/docker-shell.sh` (a new container: leave the previous one first), then in it `idf.py -p /dev/ttyACM0 flash monitor` |
-| WSL2 | `/dev/ttyACM0` | installation without Docker in WSL2, board forwarded with `usbipd` (below) and the `dialout` group |
 | macOS | `/dev/cu.usbmodem*` | `esptool` (below) or the installation without Docker |
-| Windows, path C | `COM<n>` | in the *ESP-IDF 5.5 PowerShell* shortcut, from the project directory, `idf.py -p COM<n> flash monitor`; port from Device Manager → *USB Serial Device (COMn)*; the board is seen directly |
+| WSL2 | `/dev/ttyACM0` | installation without Docker in WSL2, board forwarded with `usbipd` (below) and the `dialout` group |
 | Windows, Docker from PowerShell | `COM<n>` | `esptool` from Windows (below) |
+| Windows, path C | `COM<n>` | in the *ESP-IDF 5.5 PowerShell* shortcut, from the project directory, `idf.py -p COM<n> flash monitor`; port from Device Manager → *USB Serial Device (COMn)*; the board is seen directly |
 | Docker Desktop (macOS, Windows) | — | USB devices are not passed into the container |
-
-**Windows, Docker from PowerShell.** The container does not see USB, so the
-program built in the container is written with `esptool` from Windows. Install
-the ESP-IDF Tools Installer (path C, step 2) and, in the *ESP-IDF 5.5 PowerShell*
-shortcut, in the project's build directory (e.g.
-`labs\lab1_toolchain\starter\build`), run (replace `COM5` with your port; the
-quotes around `@flash_args` are needed, because PowerShell interprets `@`
-itself):
-```powershell
-python -m esptool --chip esp32c3 -p COM5 write_flash "@flash_args"
-python -m serial.tools.miniterm COM5 115200      # quit: Ctrl-]
-```
-
-**WSL2 and `usbipd`.** In PowerShell started as administrator run
-`winget install usbipd`, then close the window and open a **new** PowerShell
-as administrator:
-
-```powershell
-usbipd list                                      # the board's BUSID, e.g. 2-3
-usbipd bind --busid <BUSID>                      # once per device
-usbipd attach --wsl --busid <BUSID> --auto-attach
-```
-
-`--auto-attach` forwards the board again after every reset during flashing;
-leave that window open while you work. In Ubuntu the board appears as
-`/dev/ttyACM0`.
 
 **macOS, image built in Docker.** Install `esptool` once:
 
@@ -1109,6 +1083,32 @@ Then, in the project's build directory (e.g. `labs/lab1_toolchain/starter/build`
 ```
 
 `ls /dev/cu.usbmodem*` shows the port name.
+
+**WSL2 and `usbipd`.** In PowerShell started as administrator run
+`winget install usbipd`, then close the window and open a **new** PowerShell
+as administrator:
+
+```powershell
+usbipd list                                      # the board's BUSID, e.g. 2-3
+usbipd bind --busid <BUSID>                      # once per device
+usbipd attach --wsl --busid <BUSID> --auto-attach
+```
+
+`--auto-attach` forwards the board again after every reset during flashing;
+leave that window open while you work. In Ubuntu the board appears as
+`/dev/ttyACM0`.
+
+**Windows, Docker from PowerShell.** The container does not see USB, so the
+program built in the container is written with `esptool` from Windows. Install
+the ESP-IDF Tools Installer (path C, step 2) and, in the *ESP-IDF 5.5 PowerShell*
+shortcut, in the project's build directory (e.g.
+`labs\lab1_toolchain\starter\build`), run (replace `COM5` with your port; the
+quotes around `@flash_args` are needed, because PowerShell interprets `@`
+itself):
+```powershell
+python -m esptool --chip esp32c3 -p COM5 write_flash "@flash_args"
+python -m serial.tools.miniterm COM5 115200      # quit: Ctrl-]
+```
 
 ### Labs 3 and 4 on the board
 
@@ -1244,8 +1244,9 @@ a screenshot or as a file (*File → Save*, a `.sr` file).
 - **The build reports that `build/` was configured for another path** (e.g.
   `/work/...`) — the project was built in Docker and now without it (or the
   other way round): `idf.py fullclean`, then `idf.py build` again.
-- **Linux: files in `build/` belong to root** — left over from an older
-  version of `docker-shell.sh`; take ownership back with
+- **Linux: files in `build/` belong to root** — created by a build in a
+  container started without `docker-shell.sh` (e.g. a plain `docker run`);
+  take ownership back with
   `sudo chown -R $USER .` in the repository root.
 - **`ModuleNotFoundError` when running `idf.py`** — another Python
   environment (venv or conda) is active; deactivate it before `export.sh`.

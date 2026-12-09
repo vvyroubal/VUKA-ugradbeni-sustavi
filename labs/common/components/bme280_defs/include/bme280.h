@@ -18,7 +18,7 @@
  *
  * All register-map constants, offsets and the calibration struct's field
  * widths/signedness below are transcribed from the Bosch BME280 datasheet
- * (Rev. 1.23), "Memory map" (sec. 5.3), "Register description" (sec. 5.4)
+ * (Rev. 1.24), "Memory map" (sec. 5.3), "Register description" (sec. 5.4)
  * and "Trimming parameter readout" (sec. 4.2.2).
  */
 #pragma once

@@ -38,8 +38,8 @@
  *   raw -- this is exactly the (known, fixed) gain/offset error a
  *   two-point calibration is meant to remove: correcting with gain =
  *   1e6/1.03 = 970874 ppm and offset = 25 LSB recovers ~2457 raw, i.e.
- *   ~1.500 V, to within a few raw counts. See main.c's CONFIG_LAB4_CAL_*
- *   Kconfig defaults, which match these constants exactly.
+ *   ~1.500 V, to within a few raw counts. See main/Kconfig.projbuild
+ *   (CONFIG_LAB4_CAL_*), whose defaults match these constants exactly.
  * --------------------------------------------------------------------- */
 #include "sdkconfig.h"
 #if CONFIG_LAB_SIM_ADC

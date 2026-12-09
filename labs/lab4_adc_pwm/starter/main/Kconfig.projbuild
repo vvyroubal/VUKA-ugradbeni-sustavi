@@ -6,7 +6,8 @@ menu "Lab 4 two-point calibration constants"
         help
             corrected = (raw - LAB4_CAL_OFFSET) * LAB4_CAL_GAIN_PPM / 1e6.
             The default suits the QEMU build. On the board, derive
-            your own value from two known voltages (manual, T2).
+            your own value from two known voltages
+            (manual, board section; formulas as in T2).
 
     config LAB4_CAL_OFFSET
         int "Offset o, in raw codes (LSB)"
@@ -14,6 +15,7 @@ menu "Lab 4 two-point calibration constants"
         help
             Subtracted from the raw code before the gain correction.
             The default suits the QEMU build. On the board, derive
-            your own value from two known voltages (manual, T2).
+            your own value from two known voltages
+            (manual, board section; formulas as in T2).
 
 endmenu

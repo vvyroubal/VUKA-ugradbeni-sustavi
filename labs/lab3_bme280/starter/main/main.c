@@ -8,7 +8,8 @@
  * prints one sample:
  *   "LAB3 OK T=<c.c>C P=<hhhh.h>hPa H=<rr.r>%"
  * In QEMU the values come from the simulated registers through
- * YOUR driver code: all zeros until TODO 1c and 2a-2c are done.
+ * YOUR driver code: T and H stay 0.0 and P is meaningless
+ * (1663.6 hPa) until TODO 1a-1d and 2a-2b are done.
  */
 #include <stdio.h>
 

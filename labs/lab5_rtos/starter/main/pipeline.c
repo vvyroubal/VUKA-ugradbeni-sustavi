@@ -1,13 +1,14 @@
 /*
  * pipeline.c -- Lab 5, part 1: sensor -> processing -> logger.
  *
- * sensor_task (prio 5, 10 Hz) --s_raw_q--> processing_task (prio 4,
- * average of the last 8 samples) --s_avg_q--> logger_task (prio 3,
- * one line per second). run_pipeline() lets the three tasks run for
- * 20 s, prints their stack high-water marks and deletes them.
+ * sensor_task (prio 5, exactly 10 Hz) --s_raw_q--> processing_task
+ * (prio 4, average of the last 8 samples) --s_avg_q--> logger_task
+ * (prio 3, one line per second). run_pipeline() lets the three tasks
+ * run for 20 s, prints their stack high-water marks and the number of
+ * dropped samples, and deletes them.
  *
  * What you write (manual, task T1):
- *   TODO 1a  sensor_task sends every sample into s_raw_q
+ *   TODO 1a  sensor_task sends every sample into s_raw_q, timeout 0
  *   TODO 1b  processing_task waits for the next sample in s_raw_q
  */
 #include "freertos/FreeRTOS.h"
@@ -32,19 +33,21 @@ static const char *TAG = "lab5";
 
 static QueueHandle_t s_raw_q;   /* sensor -> processing, float (degC) */
 static QueueHandle_t s_avg_q;   /* processing -> logger, float (degC) */
+static unsigned s_dropped;      /* samples lost to a full s_raw_q */
 
 static void sensor_task(void *arg)
 {
     (void)arg;
+    TickType_t next = xTaskGetTickCount();
     for (;;) {
         float temp_c = 0.0f;
         bme280_read(&temp_c, NULL, NULL);
 
         /* TODO 1a (T1): send temp_c into s_raw_q with xQueueSend(),
-         * timeout portMAX_DELAY. processing_task below sends its
-         * result into s_avg_q the same way. */
+         * timeout 0; if it fails (queue full), add 1 to s_dropped:
+         * the sample is lost, the sensor keeps its period. */
 
-        vTaskDelay(pdMS_TO_TICKS(SENSOR_PERIOD_MS));
+        vTaskDelayUntil(&next, pdMS_TO_TICKS(SENSOR_PERIOD_MS));
     }
 }
 
@@ -121,6 +124,7 @@ void run_pipeline(void)
              (unsigned)uxTaskGetStackHighWaterMark(processing));
     ESP_LOGI(TAG, "LAB5 OK hwm_logger=%u",
              (unsigned)uxTaskGetStackHighWaterMark(logger));
+    ESP_LOGI(TAG, "LAB5 OK dropped=%u", s_dropped);
 
     /* This task (app_main, priority 1) runs only while all three are
      * blocked, so they can be deleted here without being interrupted

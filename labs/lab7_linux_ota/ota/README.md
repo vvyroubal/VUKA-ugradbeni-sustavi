@@ -73,9 +73,11 @@ device. To try that with your own key you need your own Buildroot build (the
 manual's extra task), because the public key is inside the rootfs:
 
 ```sh
+cd ota                                       # paths below are relative to ota/
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out my_key.pem
 openssl rsa -in my_key.pem -pubout \
   -out ../buildroot/board/demo/rootfs_overlay/etc/demo/ota_pub.pem
-make -C .. -f Makefile.buildroot rootfs      # put the new public key in the image
+make -C .. -f Makefile.buildroot rootfs      # new public key in the image (macOS/Windows: add BR_DIR=/br)
+./ota-boot-select.sh init                    # copy the new rootfs into both slots
 ./make_bundle.sh --key my_key.pem ...
 ```

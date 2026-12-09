@@ -171,8 +171,8 @@ static void timer_init_1hz(void)
     /* TODO 3: build a gptimer_alarm_config_t for a 1 Hz alarm and
      * apply it:
      *   gptimer_alarm_config_t acfg = {
-     *       // resolution_hz -> 1 alarm per second
-     *       .alarm_count = 1000000,
+     *       // R = T * resolution_hz for T = 1 s (coursebook 4.4)
+     *       .alarm_count = R,  // your R, computation in a comment
      *       .reload_count = 0,
      *       .flags.auto_reload_on_alarm = true,
      *   };

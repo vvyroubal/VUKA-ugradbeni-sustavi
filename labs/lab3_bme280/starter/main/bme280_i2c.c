@@ -247,12 +247,12 @@ esp_err_t bme280_init(void)
 #endif
 
     uint8_t chip_id = 0;
-    /* TODO 1a (T1): read one byte from the chip-id register
-     * (BME280_REG_CHIP_ID, 0xD0) into chip_id with reg_read().
-     *   - If the read fails, log it and return err.
-     *   - If chip_id is not BME280_CHIP_ID_VALUE (0x60), log it and
-     *     return ESP_ERR_NOT_FOUND: something else answers at this
-     *     address (a BMP280, for one, answers 0x58). */
+    /* TODO 1a (T1): read one byte from BME280_REG_CHIP_ID (0xD0)
+     * into chip_id with reg_read(). If the read fails, ESP_LOGE
+     *   "chip-id read failed: %s" (esp_err_to_name(err)), return err.
+     * If chip_id is not BME280_CHIP_ID_VALUE (0x60), ESP_LOGE
+     *   "unexpected chip id 0x%02X (want 0x%02X)" and return
+     *   ESP_ERR_NOT_FOUND (a BMP280, for one, answers 0x58). */
 
     err = read_calibration();
     if (err != ESP_OK) {
@@ -331,8 +331,8 @@ esp_err_t bme280_read(float *temp_c, float *press_hpa,
     int32_t adc_H = 0;
     /* TODO 1d (T1): read all eight data registers 0xF7..0xFE in ONE
      * burst read into data (start at BME280_REG_PRESS_MSB, length
-     * sizeof(data)); if the read fails, log it and return err. Then
-     * assemble the raw values (datasheet sec. 4, Table 18):
+     * sizeof(data)); if it fails, ESP_LOGE "data burst read failed:
+     * %s" and return err. Then assemble the raw values (Table 18):
      *   data[0..2] press_msb, press_lsb, press_xlsb -> adc_P, 20-bit
      *   data[3..5] temp_msb,  temp_lsb,  temp_xlsb  -> adc_T, 20-bit
      *   data[6..7] hum_msb,   hum_lsb               -> adc_H, 16-bit

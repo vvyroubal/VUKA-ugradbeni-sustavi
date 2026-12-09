@@ -303,7 +303,7 @@ javlja `Skipping qemu-riscv32@… (already installed)`. Uspjeh provjere je zadnj
 redak `verify.sh: PASS -- toolchain, build and QEMU all work`; ako ga nema, vidi
 *Provjera* i *Česti problemi*. Instalacija zauzima
 **oko 7 GB** (`~/esp-idf` 3,9 GB, `~/.espressif` 2,7 GB). Izgradnja i QEMU
-radili su u našem testu i bez paketa `ninja-build`, `gperf`, `ccache` i
+rade i bez paketa `ninja-build`, `gperf`, `ccache` i
 `dfu-util` (ESP-IDF donosi vlastite alate); ako nemate `sudo`, najvažnije su
 biblioteke za QEMU (`libgcrypt20`, `libglib2.0-0`, `libpixman-1-0`,
 `libsdl2-2.0-0`, `libslirp0`).
@@ -1026,36 +1026,11 @@ idf.py -p <port> flash monitor      # izlaz iz monitora: Ctrl-]
 |---|---|---|
 | Linux, bez Dockera | `/dev/ttyACM0` | korisnik u grupi `dialout`: `sudo usermod -aG dialout $USER`, pa odjava i prijava |
 | Linux, Docker | `/dev/ttyACM0` | `URS_PORT=/dev/ttyACM0 ./scripts/docker-shell.sh` (novi kontejner: prethodni najprije zatvorite), pa u njemu `idf.py -p /dev/ttyACM0 flash monitor` |
-| WSL2 | `/dev/ttyACM0` | instalacija bez Dockera u WSL2, pločica proslijeđena alatom `usbipd` (niže) i grupa `dialout` |
 | macOS | `/dev/cu.usbmodem*` | `esptool` (niže) ili instalacija bez Dockera |
-| Windows, put C | `COM<n>` | u prečacu *ESP-IDF 5.5 PowerShell*, iz direktorija projekta, `idf.py -p COM<n> flash monitor`; port iz Upravitelja uređaja → *USB Serial Device (COMn)*; pločica se vidi izravno |
+| WSL2 | `/dev/ttyACM0` | instalacija bez Dockera u WSL2, pločica proslijeđena alatom `usbipd` (niže) i grupa `dialout` |
 | Windows, Docker iz PowerShella | `COM<n>` | `esptool` iz Windowsa (niže) |
+| Windows, put C | `COM<n>` | u prečacu *ESP-IDF 5.5 PowerShell*, iz direktorija projekta, `idf.py -p COM<n> flash monitor`; port iz Upravitelja uređaja → *USB Serial Device (COMn)*; pločica se vidi izravno |
 | Docker Desktop (macOS, Windows) | — | USB uređaji ne prosljeđuju se u kontejner |
-
-**Windows, Docker iz PowerShella.** Kontejner ne vidi USB, pa se program
-izgrađen u kontejneru upisuje alatom `esptool` iz Windowsa. Instalirajte
-ESP-IDF Tools Installer (put C, korak 2) i u prečacu *ESP-IDF 5.5 PowerShell*,
-u direktoriju izgradnje projekta (npr. `labs\lab1_toolchain\starter\build`),
-izvedite (`COM5` zamijenite svojim portom; navodnici oko `@flash_args` su
-nužni, jer PowerShell znak `@` inače tumači sam):
-```powershell
-python -m esptool --chip esp32c3 -p COM5 write_flash "@flash_args"
-python -m serial.tools.miniterm COM5 115200      # izlaz: Ctrl-]
-```
-
-**WSL2 i `usbipd`.** U PowerShellu pokrenutom kao administrator izvedite
-`winget install usbipd`, zatim zatvorite prozor i otvorite **novi**
-PowerShell kao administrator:
-
-```powershell
-usbipd list                                      # BUSID pločice, npr. 2-3
-usbipd bind --busid <BUSID>                      # jednom po uređaju
-usbipd attach --wsl --busid <BUSID> --auto-attach
-```
-
-`--auto-attach` pločicu iznova prosljeđuje nakon svakog reseta tijekom
-programiranja; ostavite taj prozor otvoren dok radite. U Ubuntuu se pločica
-pojavljuje kao `/dev/ttyACM0`.
 
 **macOS, slika izgrađena u Dockeru.** Jednom instalirajte `esptool`:
 
@@ -1072,6 +1047,31 @@ Zatim u direktoriju izgradnje projekta (npr. `labs/lab1_toolchain/starter/build`
 ```
 
 Ime porta pokazuje `ls /dev/cu.usbmodem*`.
+
+**WSL2 i `usbipd`.** U PowerShellu pokrenutom kao administrator izvedite
+`winget install usbipd`, zatim zatvorite prozor i otvorite **novi**
+PowerShell kao administrator:
+
+```powershell
+usbipd list                                      # BUSID pločice, npr. 2-3
+usbipd bind --busid <BUSID>                      # jednom po uređaju
+usbipd attach --wsl --busid <BUSID> --auto-attach
+```
+
+`--auto-attach` pločicu iznova prosljeđuje nakon svakog reseta tijekom
+programiranja; ostavite taj prozor otvoren dok radite. U Ubuntuu se pločica
+pojavljuje kao `/dev/ttyACM0`.
+
+**Windows, Docker iz PowerShella.** Kontejner ne vidi USB, pa se program
+izgrađen u kontejneru upisuje alatom `esptool` iz Windowsa. Instalirajte
+ESP-IDF Tools Installer (put C, korak 2) i u prečacu *ESP-IDF 5.5 PowerShell*,
+u direktoriju izgradnje projekta (npr. `labs\lab1_toolchain\starter\build`),
+izvedite (`COM5` zamijenite svojim portom; navodnici oko `@flash_args` su
+nužni, jer PowerShell znak `@` inače tumači sam):
+```powershell
+python -m esptool --chip esp32c3 -p COM5 write_flash "@flash_args"
+python -m serial.tools.miniterm COM5 115200      # izlaz: Ctrl-]
+```
 
 ### LV3 i LV4 na pločici
 
@@ -1206,8 +1206,9 @@ snimku zaslona ili kao datoteku (*File → Save*, datoteka `.sr`).
 - **Izgradnja javlja da je `build/` konfiguriran za drugu putanju** (npr.
   `/work/...`) — projekt je izgrađen u Dockeru, a sada bez njega (ili
   obrnuto): `idf.py fullclean`, pa ponovno `idf.py build`.
-- **Linux: datoteke u `build/` pripadaju korisniku root** — ostale su od
-  starije inačice skripte `docker-shell.sh`; vratite vlasništvo naredbom
+- **Linux: datoteke u `build/` pripadaju korisniku root** — nastale su
+  izgradnjom u kontejneru pokrenutom bez `docker-shell.sh` (npr. izravnom
+  naredbom `docker run`); vratite vlasništvo naredbom
   `sudo chown -R $USER .` u korijenu repozitorija.
 - **`ModuleNotFoundError` pri pokretanju `idf.py`** — aktivna je neka druga
   Python okolina (venv ili conda); deaktivirajte je prije `export.sh`.
